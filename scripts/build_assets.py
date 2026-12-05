@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Deterministic stdlib-only SVG asset generator for NLx64/CyberSec-Skills.
 
-Implements the Hacktron.ai x NLx64 Architectural Drafting design system
-(exact dark/light tokens, sharp rx=0 plates, registration marks, CAD callouts,
-and prefers-reduced-motion accessibility).
+Implements the Hacktron.ai x NLx64 Architectural Drafting design system with
+100% bespoke plates engineered specifically for CyberSec-Skills & pdf-triage-plus:
+  - hero-{dark,light}.svg       (840x384): Exploded 5-Layer Isometric X-Ray PDF Dissection
+  - about-skill-{dark,light}.svg(840x340): Live 5-Stage Dissection Ribbon + Swiss Spec Sheet
+  - footer-{dark,light}.svg     (840x56) : Original Protocol Shield/Bracket Monogram [◈]
+  - nav-*-{dark,light}.svg      (174x30) : Clickable Hardware-Key Navigation Tiles
 """
 
 from __future__ import annotations
@@ -107,12 +110,8 @@ EASE_IN_OUT = "cubic-bezier(0.45, 0, 0.55, 1)"
 
 MOTION = {
     "reveal": "0.75s",
-    "trace_fast": "6.5s",
-    "trace_mid": "8.0s",
-    "trace_slow": "10.5s",
-    "scan": "9.0s",
+    "cycle": "9.0s",
     "pulse": "6.5s",
-    "orbit": "22.0s",
 }
 
 
@@ -202,24 +201,6 @@ NAV_TILES: tuple[NavTileSpec, ...] = (
 
 def esc(text: str) -> str:
     return escape(text, quote=True)
-
-
-def optical_text_y(center_y: float, font_size: float) -> float:
-    return round(center_y + (font_size * 0.34), 2)
-
-
-def grid_columns(
-    total_width: int,
-    padding: int,
-    columns: int,
-    gutter: int,
-) -> list[tuple[float, float]]:
-    inner = total_width - (padding * 2) - (gutter * (columns - 1))
-    col_w = inner / columns
-    return [
-        (round(padding + idx * (col_w + gutter), 2), round(col_w, 2))
-        for idx in range(columns)
-    ]
 
 
 def resolve_accent(palette: ThemePalette, accent: str) -> str:
@@ -345,1114 +326,1330 @@ def glyph_by_kind(kind: str, cx: float, cy: float, size: float, fill: str) -> st
     return glyph_circle(cx, cy, size, fill)
 
 
-def cad_callout(
-    ax: float,
-    ay: float,
-    lx: float,
-    ly: float,
-    label: str,
-    palette: ThemePalette,
-    *,
-    anchor: str = "start",
-    delay: str = "0.2s",
-    accent: str | None = None,
+# ---------------------------------------------------------------------------
+# ISOMETRIC GEOMETRY HELPERS (HERO EXPLODED PDF DISSECTION)
+# ---------------------------------------------------------------------------
+
+# Architectural 3/4 isometric half-axes for a document sheet lying in 3D space:
+# +u runs right-down along text reading direction; +v runs left-down along page depth.
+ISO_HU = (66.0, 22.0)
+ISO_HV = (-56.0, 21.0)
+
+
+def iso_pt(
+    cx: float,
+    cy: float,
+    u: float,
+    v: float,
+    scale: float = 1.0,
+) -> tuple[float, float]:
+    x = cx + (u * ISO_HU[0] + v * ISO_HV[0]) * scale
+    y = cy + (u * ISO_HU[1] + v * ISO_HV[1]) * scale
+    return (round(x, 2), round(y, 2))
+
+
+def iso_poly_str(
+    cx: float,
+    cy: float,
+    coords: tuple[tuple[float, float], ...],
+    scale: float = 1.0,
 ) -> str:
-    dx = 5.0 if anchor == "start" else -5.0
-    node_stroke = accent or palette.line_secondary
+    pts = [iso_pt(cx, cy, u, v, scale=scale) for u, v in coords]
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+def iso_line(
+    cx: float,
+    cy: float,
+    u1: float,
+    v1: float,
+    u2: float,
+    v2: float,
+    stroke: str,
+    width: float = 0.85,
+    extra: str = "",
+) -> str:
+    x1, y1 = iso_pt(cx, cy, u1, v1)
+    x2, y2 = iso_pt(cx, cy, u2, v2)
+    extra_str = f" {extra}" if extra else ""
     return (
-        f'  <g class="cad-note">\n'
-        f'    <rect class="cad-anchor" x="{ax - 2.0:.1f}" y="{ay - 2.0:.1f}" '
-        f'width="4.0" height="4.0" rx="0" fill="{palette.bg_canvas}" '
-        f'stroke="{node_stroke}" stroke-width="0.9" style="animation-delay: {delay};" />\n'
-        f'    <path class="cad-leader" d="M {ax:.1f} {ay:.1f} L {lx:.1f} {ly:.1f}" '
-        f'pathLength="100" fill="none" stroke="{palette.line_secondary}" '
-        f'stroke-width="0.75" stroke-dasharray="100" '
-        f'style="animation-delay: {delay};" />\n'
-        f'    <text class="t-mono cad-label" x="{lx + dx:.1f}" y="{ly + 3.2:.1f}" '
-        f'text-anchor="{anchor}" font-size="9.8" fill="{palette.ink_secondary}" '
-        f'style="animation-delay: {delay};">{esc(label)}</text>\n'
-        f"  </g>"
+        f'      <line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+        f'stroke="{stroke}" stroke-width="{width}"{extra_str} />'
+    )
+
+
+def iso_slab_edges(
+    cx: float,
+    cy: float,
+    thickness: float,
+    fill_left: str,
+    fill_right: str,
+    stroke: str,
+    stroke_width: float = 0.75,
+) -> str:
+    """Render thin isometric slab thickness along the two front-facing edges (P3->P2->P1)."""
+    p1 = iso_pt(cx, cy, 1.0, -1.0)
+    p2 = iso_pt(cx, cy, 1.0, 1.0)
+    p3 = iso_pt(cx, cy, -1.0, 1.0)
+    left_face = (
+        f"{p3[0]:.1f},{p3[1]:.1f} {p2[0]:.1f},{p2[1]:.1f} "
+        f"{p2[0]:.1f},{p2[1] + thickness:.1f} {p3[0]:.1f},{p3[1] + thickness:.1f}"
+    )
+    right_face = (
+        f"{p2[0]:.1f},{p2[1]:.1f} {p1[0]:.1f},{p1[1]:.1f} "
+        f"{p1[0]:.1f},{p1[1] + thickness:.1f} {p2[0]:.1f},{p2[1] + thickness:.1f}"
+    )
+    return "\n".join(
+        [
+            f'      <polygon points="{left_face}" fill="{fill_left}" '
+            f'stroke="{stroke}" stroke-width="{stroke_width}" stroke-linejoin="miter" />',
+            f'      <polygon points="{right_face}" fill="{fill_right}" '
+            f'stroke="{stroke}" stroke-width="{stroke_width}" stroke-linejoin="miter" />',
+        ]
     )
 
 
 # ---------------------------------------------------------------------------
-# HERO PLATE (840 x 336)
+# PLATE 1: HERO (840 x 384, rx="0")
+# EXPLODED 5-LAYER ISOMETRIC X-RAY DISSECTION OF AN INFECTED PDF
 # ---------------------------------------------------------------------------
 
 
 def render_hero(palette: ThemePalette) -> str:
-    spec = CanvasSpec(width=840, height=336)
+    spec = CanvasSpec(width=840, height=384)
     theme = palette.name
+    is_dark = theme == "dark"
 
-    defs_body = "\n".join(
-        [
-            '    <clipPath id="hero-draft-zone">',
-            '      <rect x="28" y="46" width="784" height="190" />',
-            "    </clipPath>",
-            '    <clipPath id="hero-pdf-clip">',
-            '      <rect x="57" y="106" width="162" height="96" />',
-            "    </clipPath>",
-            f'    <linearGradient id="hero-scan-grad-{theme}" x1="0%" y1="0%" x2="0%" y2="100%">',
-            f'      <stop offset="0%" stop-color="{palette.signal_vermilion}" stop-opacity="0" />',
-            f'      <stop offset="100%" stop-color="{palette.signal_vermilion}" stop-opacity="0.22" />',
-            "    </linearGradient>",
-            f'    <pattern id="hero-hatch-sage-{theme}" width="4.5" height="4.5" '
-            'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">',
-            f'      <line x1="0" y1="0" x2="0" y2="4.5" stroke="{palette.hatch_dark}" '
-            'stroke-width="0.7" opacity="0.6" />',
-            "    </pattern>",
-            f'    <pattern id="hero-hatch-verm-{theme}" width="4.5" height="4.5" '
-            'patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">',
-            f'      <line x1="0" y1="0" x2="0" y2="4.5" stroke="{palette.signal_vermilion}" '
-            'stroke-width="0.75" opacity="0.62" />',
-            "    </pattern>",
-        ]
-    )
+    stack_cx = 238.0
+    cy_l1 = 96.0
+    cy_l2 = 133.0
+    cy_l3 = 170.0
+    cy_l4 = 207.0
+    cy_l5 = 244.0
+
+    # Base sheet corners in (u, v) space
+    full_sheet = ((-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0))
+    # Top cover sheet with subtle document folded-corner bevel near top-right (u=1, v=-1)
+    cover_sheet = ((-1.0, -1.0), (0.74, -1.0), (1.0, -0.72), (1.0, 1.0), (-1.0, 1.0))
+    cover_fold = ((0.74, -1.0), (0.74, -0.72), (1.0, -0.72))
+
+    # Theme-tuned translucency for architectural glass-blueprint plates
+    plate_fill_op = "0.82" if is_dark else "0.84"
+    l3_fill_op = "0.70" if is_dark else "0.74"
+    grid_op = "0.38" if is_dark else "0.52"
+    vermilion_wash_op = "0.16" if is_dark else "0.12"
+    xray_wash_op = "0.08" if is_dark else "0.07"
+
+    defs_body = f"""    <pattern id="hero-grid-{theme}" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="{palette.rule_faint}" stroke-width="0.65" />
+    </pattern>
+    <pattern id="iso-hatch-{theme}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="{palette.hatch_light}" stroke-width="0.65" stroke-opacity="0.45" />
+    </pattern>
+    <pattern id="iso-danger-hatch-{theme}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="{palette.signal_vermilion}" stroke-width="0.7" stroke-opacity="0.42" />
+    </pattern>
+    <clipPath id="hero-blueprint-clip-{theme}">
+      <rect x="24" y="43" width="792" height="264" />
+    </clipPath>
+    <clipPath id="hero-callout-clip-0-{theme}">
+      <rect class="co-wipe co-wipe-0" x="492" y="64" width="320" height="40" />
+    </clipPath>
+    <clipPath id="hero-callout-clip-1-{theme}">
+      <rect class="co-wipe co-wipe-1" x="492" y="110" width="320" height="40" />
+    </clipPath>
+    <clipPath id="hero-callout-clip-2-{theme}">
+      <rect class="co-wipe co-wipe-2" x="492" y="156" width="320" height="40" />
+    </clipPath>
+    <clipPath id="hero-callout-clip-3-{theme}">
+      <rect class="co-wipe co-wipe-3" x="492" y="200" width="320" height="40" />
+    </clipPath>"""
 
     style_css = f"""
-      @keyframes cadLeaderWrite {{
-        0% {{ stroke-dashoffset: 100; opacity: 0; }}
-        100% {{ stroke-dashoffset: 0; opacity: 1; }}
+      @keyframes hero-l1-explode {{
+        0%, 92%, 100% {{ transform: translateY(5px); }}
+        28%, 38% {{ transform: translateY(-5px); }}
+        62% {{ transform: translateY(1px); }}
       }}
-      @keyframes cadLabelReveal {{
-        0% {{ opacity: 0; transform: translateY(3px); }}
-        100% {{ opacity: 1; transform: translateY(0px); }}
+      @keyframes hero-l2-explode {{
+        0%, 92%, 100% {{ transform: translateY(2.5px); }}
+        28%, 38% {{ transform: translateY(-2.5px); }}
+        62% {{ transform: translateY(0.5px); }}
       }}
-      @keyframes cadAnchorPop {{
-        0% {{ opacity: 0; transform: scale(0.5); }}
-        100% {{ opacity: 1; transform: scale(1); }}
+      @keyframes hero-l3-decompress {{
+        0%, 92%, 100% {{ transform: translate(0px, 0px); }}
+        24%, 44% {{ transform: translate(12px, 3px); }}
+        68% {{ transform: translate(4px, 1px); }}
       }}
-      @keyframes cadOrbit {{
-        0% {{ transform: rotate(0deg); }}
-        100% {{ transform: rotate(360deg); }}
+      @keyframes hero-l5-explode {{
+        0%, 92%, 100% {{ transform: translateY(-4px); }}
+        28%, 38% {{ transform: translateY(6px); }}
+        62% {{ transform: translateY(3px); }}
       }}
-      @keyframes pdfScanSweep {{
-        0% {{ transform: translateY(-22px); opacity: 0; }}
-        10% {{ opacity: 0.92; }}
-        54% {{ transform: translateY(62px); opacity: 0.95; }}
-        62% {{ transform: translateY(62px); opacity: 0.95; }}
-        92% {{ transform: translateY(96px); opacity: 0.72; }}
-        100% {{ transform: translateY(108px); opacity: 0; }}
+      @keyframes hero-xray-sweep {{
+        0% {{ transform: translateY(-111px); opacity: 0.72; }}
+        11% {{ transform: translateY(-74px); opacity: 0.80; }}
+        21% {{ transform: translateY(-37px); opacity: 0.88; }}
+        30% {{ transform: translateY(0px); opacity: 1; }}
+        38% {{ transform: translateY(0px); opacity: 1; }}
+        54% {{ transform: translateY(37px); opacity: 0.90; }}
+        68% {{ transform: translateY(37px); opacity: 0.78; }}
+        88%, 100% {{ transform: translateY(-111px); opacity: 0.72; }}
       }}
-      @keyframes cleanPacketFlow {{
-        0% {{ stroke-dashoffset: 100; }}
-        100% {{ stroke-dashoffset: 0; }}
+      @keyframes hero-payload-flare {{
+        0%, 22%, 52%, 100% {{ opacity: 0.62; }}
+        30%, 38% {{ opacity: 1; }}
+        44% {{ opacity: 0.82; }}
       }}
-      @keyframes injectAttackPulse {{
-        0%, 10% {{ stroke-dashoffset: 100; opacity: 0; }}
-        14% {{ opacity: 1; }}
-        33% {{ stroke-dashoffset: 0; opacity: 1; }}
-        39% {{ stroke-dashoffset: 0; opacity: 0.95; }}
-        48%, 100% {{ stroke-dashoffset: 0; opacity: 0; }}
+      @keyframes hero-reticle-lock {{
+        0%, 22%, 52%, 100% {{ transform: scale(1.14); opacity: 0.35; }}
+        30%, 38% {{ transform: scale(1.0); opacity: 1; }}
+        44% {{ transform: scale(1.04); opacity: 0.72; }}
       }}
-      @keyframes impactFrameLock {{
-        0%, 31% {{ opacity: 0.36; transform: scale(0.86) rotate(0deg); }}
-        34% {{ opacity: 1; transform: scale(1.22) rotate(12deg); }}
-        40% {{ opacity: 0.98; transform: scale(1.12) rotate(12deg); }}
-        48%, 62% {{ opacity: 0.56; transform: scale(1.0) rotate(0deg); }}
-        74%, 100% {{ opacity: 0.36; transform: scale(0.86) rotate(0deg); }}
+      @keyframes hero-ioc-flow {{
+        0% {{ stroke-dashoffset: 168; opacity: 0.35; }}
+        46% {{ stroke-dashoffset: 168; opacity: 0.45; }}
+        66% {{ stroke-dashoffset: 0; opacity: 1; }}
+        84% {{ stroke-dashoffset: -120; opacity: 0.5; }}
+        100% {{ stroke-dashoffset: -168; opacity: 0.35; }}
       }}
-      @keyframes deflectVectorBurst {{
-        0%, 33% {{ stroke-dashoffset: 100; opacity: 0; }}
-        36% {{ opacity: 1; }}
-        52% {{ stroke-dashoffset: 0; opacity: 0.96; }}
-        68% {{ stroke-dashoffset: 0; opacity: 0.35; }}
-        80%, 100% {{ stroke-dashoffset: 0; opacity: 0; }}
+      @keyframes hero-verdict-pulse {{
+        0%, 44%, 86%, 100% {{ opacity: 0.78; }}
+        56%, 72% {{ opacity: 1; }}
       }}
-      @keyframes injectTagFlash {{
-        0%, 36% {{ opacity: 0.58; }}
-        44%, 60% {{ opacity: 1; }}
-        76%, 100% {{ opacity: 0.58; }}
+      @keyframes hero-vernier-draw {{
+        0%, 26% {{ transform: scaleX(0.32); }}
+        36% {{ transform: scaleX(0.88); }}
+        52%, 78% {{ transform: scaleX(1.0); }}
+        92%, 100% {{ transform: scaleX(0.32); }}
       }}
-      @keyframes hitlGatePulse {{
-        0%, 42% {{ opacity: 0.32; transform: scale(0.84); }}
-        54%, 64% {{ opacity: 1; transform: scale(1.18); }}
-        76% {{ opacity: 0.65; transform: scale(1.0); }}
-        100% {{ opacity: 0.32; transform: scale(0.84); }}
+      @keyframes hero-dot-p1 {{
+        0%, 14% {{ opacity: 1; }}
+        22%, 100% {{ opacity: 0.45; }}
       }}
-      @keyframes livePulse {{
-        0%, 100% {{ opacity: 0.45; }}
-        50% {{ opacity: 1; }}
+      @keyframes hero-dot-p2 {{
+        0%, 14%, 32%, 100% {{ opacity: 0.45; }}
+        20%, 27% {{ opacity: 1; }}
       }}
-      .cad-leader {{
-        stroke-dashoffset: 100;
-        opacity: 0;
-        animation: cadLeaderWrite 0.85s {EASE_OUT} forwards;
+      @keyframes hero-dot-p3 {{
+        0%, 25%, 48%, 100% {{ opacity: 0.55; }}
+        30%, 40% {{ opacity: 1; }}
       }}
-      .cad-label {{
+      @keyframes hero-dot-p4 {{
+        0%, 46%, 78%, 100% {{ opacity: 0.45; }}
+        54%, 68% {{ opacity: 1; }}
+      }}
+      @keyframes co-wipe-in {{
+        0% {{ transform: scaleX(0); }}
+        100% {{ transform: scaleX(1); }}
+      }}
+      @keyframes co-cursor-sweep {{
+        0% {{ transform: translateX(0px); opacity: 0; }}
+        8% {{ opacity: 1; }}
+        88% {{ transform: translateX(226px); opacity: 0.95; }}
+        100% {{ transform: translateX(234px); opacity: 0; }}
+      }}
+      .hero-l1 {{
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: hero-l1-explode {MOTION["cycle"]} {EASE_IN_OUT} infinite;
+      }}
+      .hero-l2 {{
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: hero-l2-explode {MOTION["cycle"]} {EASE_IN_OUT} infinite;
+      }}
+      .hero-l3 {{
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: hero-l3-decompress {MOTION["cycle"]} {EASE_IN_OUT} infinite;
+      }}
+      .hero-l5 {{
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: hero-l5-explode {MOTION["cycle"]} {EASE_IN_OUT} infinite;
+      }}
+      .hero-xray {{
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: hero-xray-sweep {MOTION["cycle"]} {EASE_IN_OUT} infinite;
+      }}
+      .hero-payload-flare {{
+        animation: hero-payload-flare {MOTION["cycle"]} {EASE_IN_OUT} infinite;
+      }}
+      .hero-reticle {{
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: hero-reticle-lock {MOTION["cycle"]} {EASE_OUT} infinite;
+      }}
+      .hero-ioc-pulse {{
+        stroke-dasharray: 26 142;
+        animation: hero-ioc-flow {MOTION["cycle"]} linear infinite;
+      }}
+      .hero-verdict-score {{
+        animation: hero-verdict-pulse {MOTION["cycle"]} {EASE_IN_OUT} infinite;
+      }}
+      .hero-vernier-bar {{
         transform-box: fill-box;
         transform-origin: left center;
-        opacity: 0;
-        animation: cadLabelReveal 0.65s {EASE_OUT} forwards;
+        animation: hero-vernier-draw {MOTION["cycle"]} {EASE_OUT} infinite;
       }}
-      .cad-anchor {{
+      .hero-dot-p1 {{ animation: hero-dot-p1 {MOTION["cycle"]} linear infinite; }}
+      .hero-dot-p2 {{ animation: hero-dot-p2 {MOTION["cycle"]} linear infinite; }}
+      .hero-dot-p3 {{ animation: hero-dot-p3 {MOTION["cycle"]} linear infinite; }}
+      .hero-dot-p4 {{ animation: hero-dot-p4 {MOTION["cycle"]} linear infinite; }}
+      .co-wipe {{
         transform-box: fill-box;
-        transform-origin: center center;
-        opacity: 0;
-        animation: cadAnchorPop 0.45s {EASE_OUT} forwards;
+        transform-origin: left center;
+        animation: co-wipe-in {MOTION["reveal"]} {EASE_OUT} both;
       }}
-      .cad-orbit-ring {{
+      .co-wipe-0 {{ animation-delay: 0.08s; }}
+      .co-wipe-1 {{ animation-delay: 0.22s; }}
+      .co-wipe-2 {{ animation-delay: 0.36s; }}
+      .co-wipe-3 {{ animation-delay: 0.50s; }}
+      .co-cursor {{
         transform-box: fill-box;
-        transform-origin: center center;
-        animation: cadOrbit {MOTION["orbit"]} linear infinite;
+        transform-origin: left center;
+        animation: co-cursor-sweep {MOTION["reveal"]} {EASE_OUT} both;
       }}
-      .hero-pdf-sweep {{
-        transform-box: fill-box;
-        transform-origin: center top;
-        animation: pdfScanSweep {MOTION["scan"]} {EASE_IN_OUT} infinite;
-      }}
-      .hero-packet-a {{
-        animation: cleanPacketFlow {MOTION["trace_fast"]} linear infinite;
-      }}
-      .hero-packet-b {{
-        animation: cleanPacketFlow {MOTION["trace_mid"]} linear -2.1s infinite;
-      }}
-      .hero-packet-c {{
-        animation: cleanPacketFlow {MOTION["trace_slow"]} linear -4.0s infinite;
-      }}
-      .hero-inject-pulse {{
-        animation: injectAttackPulse {MOTION["scan"]} {EASE_OUT} infinite;
-      }}
-      .impact-reticle {{
-        transform-box: fill-box;
-        transform-origin: center center;
-        opacity: 0.36;
-        animation: impactFrameLock {MOTION["scan"]} {EASE_OUT} infinite;
-      }}
-      .hero-deflect-spark {{
-        animation: deflectVectorBurst {MOTION["scan"]} {EASE_OUT} infinite;
-      }}
-      .inject-badge-group {{
-        animation: injectTagFlash {MOTION["scan"]} {EASE_IN_OUT} infinite;
-      }}
-      .hitl-gate-ring {{
-        transform-box: fill-box;
-        transform-origin: center center;
-        animation: hitlGatePulse {MOTION["scan"]} {EASE_IN_OUT} infinite;
-      }}
-      .live-dot {{
-        animation: livePulse {MOTION["pulse"]} {EASE_IN_OUT} infinite;
-      }}
+      .co-cursor-0 {{ animation-delay: 0.08s; }}
+      .co-cursor-1 {{ animation-delay: 0.22s; }}
+      .co-cursor-2 {{ animation-delay: 0.36s; }}
+      .co-cursor-3 {{ animation-delay: 0.50s; }}
     """.strip()
 
     reduced_motion_rules = """
-        .cad-leader,
-        .cad-label,
-        .cad-anchor,
-        .inject-badge-group,
-        .live-dot {
-          opacity: 1 !important;
-          stroke-dashoffset: 0 !important;
+        .hero-l1, .hero-l2, .hero-l3, .hero-l5, .hero-xray, .hero-reticle, .hero-vernier-bar, .co-wipe {
           transform: none !important;
+          opacity: 1 !important;
         }
-        .hero-packet-a,
-        .hero-packet-b,
-        .hero-packet-c {
+        .hero-payload-flare, .hero-verdict-score, .hero-dot-p1, .hero-dot-p2, .hero-dot-p3, .hero-dot-p4 {
+          opacity: 1 !important;
+        }
+        .hero-ioc-pulse {
           stroke-dasharray: none !important;
           stroke-dashoffset: 0 !important;
-          opacity: 0.85 !important;
+          opacity: 0.8 !important;
         }
-        .hero-inject-pulse,
-        .hero-deflect-spark {
-          stroke-dashoffset: 0 !important;
-          opacity: 0.78 !important;
-        }
-        .impact-reticle {
-          opacity: 0.85 !important;
-          transform: none !important;
-        }
-        .hitl-gate-ring,
-        .cad-orbit-ring {
-          opacity: 0.75 !important;
-          transform: none !important;
-        }
-        .hero-pdf-sweep {
-          transform: translateY(58px) !important;
-          opacity: 0.48 !important;
+        .co-cursor {
+          opacity: 0 !important;
         }
     """.strip()
 
-    # Header bar
-    tag_y = 17.0
-    tag_h = 20.0
-    tag_cy = tag_y + tag_h / 2.0
-    tag_text_y = optical_text_y(tag_cy, 10.0)
-    header_svg = "\n".join(
-        [
-            '  <g aria-label="Plate Header">',
-            f'    <text x="28" y="30" class="t-mono" font-size="9.5" '
-            f'letter-spacing="0.35" fill="{palette.ink_callout}">'
-            "FIG. 01\u00a0·\u00a0AGENTSKILLS.IO OPEN STANDARD</text>",
-            f'    <text x="420" y="32" text-anchor="middle" class="t-display" '
-            f'font-size="16" font-weight="700" letter-spacing="4.6" '
-            f'fill="{palette.ink_primary}">CYBERSEC-SKILLS</text>',
-            f'    <rect x="682" y="{tag_y:.1f}" width="72" height="{tag_h:.1f}" rx="3" '
-            f'fill="none" stroke="{palette.rule_subtle}" stroke-width="0.85" />',
-            f'    <text x="718" y="{tag_text_y:.1f}" text-anchor="middle" class="t-mono" '
-            f'font-size="10" fill="{palette.ink_secondary}">[AI × SEC]</text>',
-            f'    <rect x="760" y="{tag_y:.1f}" width="52" height="{tag_h:.1f}" rx="3" '
-            f'fill="none" stroke="{palette.rule_subtle}" stroke-width="0.85" />',
-            f'    <text x="786" y="{tag_text_y:.1f}" text-anchor="middle" class="t-mono" '
-            f'font-size="10" fill="{palette.ink_secondary}">[MIT]</text>',
-            "  </g>",
-        ]
-    )
-
-    # Background drafting axes
-    ix, iy = 415.0, 146.0
-    orbit_r = 66.0
-    ticks = [
-        f'      <line x1="{tx}" y1="144.2" x2="{tx}" y2="147.8" '
-        f'stroke="{palette.line_contour}" stroke-width="0.5" opacity="0.65" />'
-        for tx in range(52, 796, 48)
+    body: list[str] = [
+        plate_backdrop(spec, palette),
+        registration_marks(spec, palette, inset=12),
     ]
-    axes_svg = "\n".join(
-        [
-            '  <g clip-path="url(#hero-draft-zone)" aria-hidden="true">',
-            f'    <circle cx="{ix:.1f}" cy="{iy:.1f}" r="126" fill="none" '
-            f'stroke="{palette.line_contour}" stroke-width="0.55" stroke-dasharray="3 5" />',
-            f'    <circle cx="{ix:.1f}" cy="{iy:.1f}" r="94" fill="none" '
-            f'stroke="{palette.line_contour}" stroke-width="0.55" stroke-dasharray="3 5" />',
-            f'    <line x1="40" y1="{iy:.1f}" x2="800" y2="{iy:.1f}" '
-            f'stroke="{palette.line_contour}" stroke-width="0.5" opacity="0.55" />',
-            f'    <line x1="{ix:.1f}" y1="48" x2="{ix:.1f}" y2="234" '
-            f'stroke="{palette.line_contour}" stroke-width="0.5" opacity="0.55" />',
-            *ticks,
-            '    <g class="cad-orbit-ring">',
-            f'      <circle cx="{ix:.1f}" cy="{iy:.1f}" r="{orbit_r:.1f}" fill="none" '
-            f'stroke="{palette.line_secondary}" stroke-width="0.65" '
-            'stroke-dasharray="4 6" stroke-opacity="0.68" />',
-            f'      <path d="M {ix:.1f} {iy - orbit_r - 4:.1f} L {ix:.1f} {iy - orbit_r + 4:.1f} '
-            f'M {ix:.1f} {iy + orbit_r - 4:.1f} L {ix:.1f} {iy + orbit_r + 4:.1f} '
-            f'M {ix - orbit_r - 4:.1f} {iy:.1f} L {ix - orbit_r + 4:.1f} {iy:.1f} '
-            f'M {ix + orbit_r - 4:.1f} {iy:.1f} L {ix + orbit_r + 4:.1f} {iy:.1f}" '
-            f'stroke="{palette.line_secondary}" stroke-width="0.8" stroke-opacity="0.8" />',
-            "    </g>",
-            "  </g>",
-        ]
+
+    # --- TOP ARCHITECTURAL HEADER STRIP (y=0..42) ---
+    body.append('  <g aria-label="Plate Header">')
+    body.append(
+        f'    <text x="28" y="28" class="t-mono" font-size="9.5" letter-spacing="0.85" '
+        f'fill="{palette.ink_callout}">FIG. 01 · STRUCTURAL PDF TRIAGE</text>'
+    )
+    body.append(
+        f'    <text x="420" y="29" text-anchor="middle" class="t-display" font-size="13.5" '
+        f'font-weight="700" letter-spacing="3.0" fill="{palette.ink_primary}">'
+        "CYBERSEC-SKILLS</text>"
+    )
+    # Sharp unrounded metadata stamps [AGENTSKILLS] [MIT]
+    body.append(
+        f'    <rect x="668" y="15" width="94" height="17" rx="0" fill="none" '
+        f'stroke="{palette.rule_strong}" stroke-width="0.75" />'
+    )
+    body.append(
+        f'    <text x="715" y="26.8" text-anchor="middle" class="t-mono" font-size="9.5" '
+        f'letter-spacing="0.55" fill="{palette.ink_secondary}">AGENTSKILLS</text>'
+    )
+    body.append(
+        f'    <rect x="768" y="15" width="44" height="17" rx="0" fill="none" '
+        f'stroke="{palette.rule_strong}" stroke-width="0.75" />'
+    )
+    body.append(
+        f'    <text x="790" y="26.8" text-anchor="middle" class="t-mono" font-size="9.5" '
+        f'letter-spacing="0.6" fill="{palette.ink_secondary}">MIT</text>'
+    )
+    body.append(
+        f'    <line x1="24" y1="42" x2="816" y2="42" stroke="{palette.rule_subtle}" stroke-width="0.8" />'
+    )
+    body.append("  </g>")
+
+    # --- SUBTLE BLUEPRINT GRID BACKDROP (clipped to drawing bay) ---
+    body.append(
+        f'  <g clip-path="url(#hero-blueprint-clip-{theme})" aria-hidden="true">'
+    )
+    body.append(
+        f'    <rect x="24" y="43" width="792" height="264" fill="url(#hero-grid-{theme})" '
+        f'opacity="{grid_op}" />'
+    )
+    # Subtle axis datum ticks along upper blueprint rail
+    tick_lines = []
+    for tx in range(48, 800, 48):
+        tick_lines.append(f"M {tx} 42 L {tx} 46.5")
+    body.append(
+        f'    <path d="{" ".join(tick_lines)}" stroke="{palette.rule_strong}" '
+        f'stroke-width="0.65" opacity="0.65" />'
+    )
+    body.append("  </g>")
+
+    # --- LEFT-CENTER: EXPLODED 5-LAYER ISOMETRIC WIREFRAME PDF ---
+    body.append('  <g aria-label="Exploded 5-Layer Isometric Wireframe PDF Dissection">')
+
+    # Specimen label top-left & vertical Z-axis elevation scale
+    body.append(
+        f'    <text x="28" y="61" class="t-mono" font-size="9.5" letter-spacing="0.45" '
+        f'fill="{palette.ink_callout}">FILE // invoice_2026.pdf</text>'
+    )
+    # Vertical Z-axis elevation rail on left side of stack
+    body.append(
+        f'    <line x1="104" y1="84" x2="104" y2="256" stroke="{palette.rule_subtle}" stroke-width="0.8" />'
+    )
+    z_labels = (
+        (cy_l1, "L1 COVER", palette.ink_secondary, "400"),
+        (cy_l2, "L2 /Catalog", palette.ink_secondary, "400"),
+        (cy_l3, "L3 /ObjStm", palette.ink_secondary, "400"),
+        (cy_l4, "L4 /JS", palette.signal_vermilion, "700"),
+        (cy_l5, "L5 IOCs", palette.ink_secondary, "400"),
+    )
+    for ly, lbl, col, fw in z_labels:
+        tick_col = palette.signal_vermilion if lbl == "L4 /JS" else palette.rule_strong
+        body.append(
+            f'    <line x1="100" y1="{ly:.1f}" x2="108" y2="{ly:.1f}" '
+            f'stroke="{tick_col}" stroke-width="0.9" />'
+        )
+        body.append(
+            f'    <text x="95" y="{ly + 3.4:.1f}" text-anchor="end" class="t-mono" '
+            f'font-size="9.5" font-weight="{fw}" fill="{col}">{esc(lbl)}</text>'
+        )
+
+    # Vertical isometric corner alignment plumb-lines (da Vinci exploded guide axes)
+    body.append('    <g aria-hidden="true">')
+    for u_c, v_c in full_sheet:
+        top_x, top_y = iso_pt(stack_cx, cy_l1, u_c, v_c)
+        bot_x, bot_y = iso_pt(stack_cx, cy_l5, u_c, v_c)
+        body.append(
+            f'      <line x1="{top_x:.1f}" y1="{top_y:.1f}" x2="{bot_x:.1f}" y2="{bot_y:.1f}" '
+            f'stroke="{palette.rule_strong}" stroke-width="0.65" stroke-dasharray="2.5 3.5" '
+            f'opacity="0.65" />'
+        )
+    body.append("    </g>")
+
+    # ---- LAYER 5 (BOTTOM): IOC / VERDICT EXTRACT ----
+    body.append('    <g class="hero-l5" aria-label="Layer 5: IOC and Verdict Extraction Plate">')
+    body.append(
+        iso_slab_edges(
+            stack_cx, cy_l5, 3.0, palette.bg_canvas, palette.rule_faint, palette.line_secondary, 0.7
+        )
+    )
+    body.append(
+        f'      <polygon points="{iso_poly_str(stack_cx, cy_l5, full_sheet)}" '
+        f'fill="{palette.bg_plate}" fill-opacity="{plate_fill_op}" '
+        f'stroke="{palette.line_secondary}" stroke-width="0.95" stroke-linejoin="miter" />'
+    )
+    # Isometric extraction grid + 3 vermilion IOC indicator diamonds converging to front-right
+    body.append(iso_line(stack_cx, cy_l5, -0.75, -0.35, 0.75, -0.35, palette.rule_subtle, 0.65))
+    body.append(iso_line(stack_cx, cy_l5, -0.75, 0.15, 0.75, 0.15, palette.rule_subtle, 0.65))
+    body.append(iso_line(stack_cx, cy_l5, -0.75, 0.62, 0.75, 0.62, palette.rule_subtle, 0.65))
+    for ioc_u, ioc_v in ((-0.42, -0.35), (-0.12, 0.15), (-0.38, 0.62)):
+        ix, iy = iso_pt(stack_cx, cy_l5, ioc_u, ioc_v)
+        ex, ey = iso_pt(stack_cx, cy_l5, 0.92, ioc_v)
+        body.append(
+            f'      <line x1="{ix:.1f}" y1="{iy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" '
+            f'stroke="{palette.signal_vermilion}" stroke-width="0.9" stroke-opacity="0.75" />'
+        )
+        body.append(
+            f'      <polygon points="{ix:.1f},{iy - 3.2:.1f} {ix + 3.2:.1f},{iy:.1f} '
+            f'{ix:.1f},{iy + 3.2:.1f} {ix - 3.2:.1f},{iy:.1f}" fill="{palette.signal_vermilion}" />'
+        )
+    # Corner accent ticks on L5
+    body.append(iso_line(stack_cx, cy_l5, 0.78, 0.92, 0.94, 0.92, palette.signal_vermilion, 1.1))
+    body.append(iso_line(stack_cx, cy_l5, 0.94, 0.72, 0.94, 0.92, palette.signal_vermilion, 1.1))
+    body.append("    </g>")
+
+    # ---- LAYER 4 (HERO): INFECTED /JS PAYLOAD ----
+    body.append('    <g aria-label="Layer 4: Infected Obfuscated JavaScript Payload">')
+    body.append(
+        iso_slab_edges(
+            stack_cx,
+            cy_l4,
+            3.5,
+            palette.signal_vermilion_soft,
+            palette.bg_canvas,
+            palette.signal_vermilion,
+            0.9,
+        )
+    )
+    body.append(
+        f'      <polygon points="{iso_poly_str(stack_cx, cy_l4, full_sheet)}" '
+        f'fill="{palette.bg_plate}" fill-opacity="0.90" stroke="none" />'
+    )
+    body.append(
+        f'      <polygon class="hero-payload-flare" points="{iso_poly_str(stack_cx, cy_l4, full_sheet)}" '
+        f'fill="{palette.signal_vermilion}" fill-opacity="{vermilion_wash_op}" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.45" stroke-linejoin="miter" />'
+    )
+    # Danger-hatched payload band across the center of Layer 4
+    danger_band = ((-0.88, -0.58), (0.88, -0.58), (0.88, 0.62), (-0.88, 0.62))
+    body.append(
+        f'      <polygon points="{iso_poly_str(stack_cx, cy_l4, danger_band)}" '
+        f'fill="url(#iso-danger-hatch-{theme})" stroke="{palette.signal_vermilion}" '
+        f'stroke-width="0.65" stroke-opacity="0.55" />'
+    )
+    # Jagged obfuscated JS / evasion waveform & hex payload bars inside Layer 4
+    jagged_pts = (
+        (-0.74, -0.25),
+        (-0.48, -0.40),
+        (-0.26, -0.10),
+        (-0.02, -0.44),
+        (0.22, -0.06),
+        (0.46, -0.36),
+        (0.72, -0.16),
+    )
+    jagged_str = " ".join(
+        f"{iso_pt(stack_cx, cy_l4, u, v)[0]:.1f},{iso_pt(stack_cx, cy_l4, u, v)[1]:.1f}"
+        for u, v in jagged_pts
+    )
+    body.append(
+        f'      <polyline class="hero-payload-flare" points="{jagged_str}" fill="none" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.35" />'
+    )
+    # Obfuscated hex code blocks + evasion hook lines
+    body.append(iso_line(stack_cx, cy_l4, -0.74, 0.14, -0.18, 0.14, palette.signal_vermilion, 1.15))
+    body.append(iso_line(stack_cx, cy_l4, -0.04, 0.14, 0.68, 0.14, palette.ink_primary, 0.95))
+    body.append(iso_line(stack_cx, cy_l4, -0.74, 0.38, 0.18, 0.38, palette.signal_vermilion, 1.15))
+    body.append(iso_line(stack_cx, cy_l4, 0.32, 0.38, 0.72, 0.38, palette.signal_vermilion, 1.0))
+    body.append(iso_line(stack_cx, cy_l4, -0.58, 0.76, 0.42, 0.76, palette.line_secondary, 0.75))
+    body.append("    </g>")
+
+    # ---- LAYER 3: /ObjStm COMPRESSED STREAM (slides out right as it decompresses!) ----
+    # Static base sits slightly pulled out (+4, +1.5) so even static/reduced-motion shows decompression!
+    l3_cx, l3_cy = stack_cx + 4.0, cy_l3 + 1.5
+    body.append('    <g class="hero-l3" aria-label="Layer 3: Decompressing FlateDecode Object Stream">')
+    body.append(
+        iso_slab_edges(
+            l3_cx, l3_cy, 2.8, palette.bg_canvas, palette.rule_faint, palette.line_secondary, 0.75
+        )
+    )
+    body.append(
+        f'      <polygon points="{iso_poly_str(l3_cx, l3_cy, full_sheet)}" '
+        f'fill="{palette.bg_plate}" fill-opacity="{l3_fill_op}" '
+        f'stroke="{palette.line_primary}" stroke-width="0.95" stroke-linejoin="miter" />'
+    )
+    body.append(
+        f'      <polygon points="{iso_poly_str(l3_cx, l3_cy, full_sheet)}" '
+        f'fill="url(#iso-hatch-{theme})" stroke="none" />'
+    )
+    # Folded compression crease & nested inner object packet wireframe
+    nested_pkt = ((-0.62, -0.52), (0.66, -0.52), (0.66, 0.56), (-0.62, 0.56))
+    body.append(
+        f'      <polygon points="{iso_poly_str(l3_cx, l3_cy, nested_pkt)}" '
+        f'fill="{palette.bg_canvas}" fill-opacity="0.48" '
+        f'stroke="{palette.line_secondary}" stroke-width="0.85" stroke-dasharray="3.5 2.5" />'
+    )
+    body.append(iso_line(l3_cx, l3_cy, -0.62, 0.02, 0.66, 0.02, palette.line_secondary, 0.75))
+    body.append(iso_line(l3_cx, l3_cy, 0.02, -0.52, 0.02, 0.56, palette.line_secondary, 0.75))
+    # Tiny decompression pull-out vector arrow on front-right edge
+    ax1, ay1 = iso_pt(l3_cx, l3_cy, 1.0, 0.0)
+    body.append(
+        f'      <path d="M {ax1 + 3:.1f} {ay1:.1f} L {ax1 + 11:.1f} {ay1 + 2.5:.1f} '
+        f'M {ax1 + 8:.1f} {ay1 - 0.8:.1f} L {ax1 + 11:.1f} {ay1 + 2.5:.1f} L {ax1 + 7:.1f} {ay1 + 4.3:.1f}" '
+        f'fill="none" stroke="{palette.ink_callout}" stroke-width="0.85" />'
+    )
+    body.append("    </g>")
+
+    # ---- IMPACT-FRAME RETICLE LOCK (foreground X-ray HUD locked cleanly on Layer 4 payload core) ----
+    rx_c, ry_c = iso_pt(stack_cx, cy_l4, 0.04, 0.24)
+    body.append('    <g class="hero-reticle" aria-hidden="true">')
+    b_w, b_h, arm = 25.0, 14.5, 6.8
+    brackets = (
+        f"M {rx_c - b_w:.1f} {ry_c - b_h + arm:.1f} L {rx_c - b_w:.1f} {ry_c - b_h:.1f} L {rx_c - b_w + arm:.1f} {ry_c - b_h:.1f} "
+        f"M {rx_c + b_w - arm:.1f} {ry_c - b_h:.1f} L {rx_c + b_w:.1f} {ry_c - b_h:.1f} L {rx_c + b_w:.1f} {ry_c - b_h + arm:.1f} "
+        f"M {rx_c - b_w:.1f} {ry_c + b_h - arm:.1f} L {rx_c - b_w:.1f} {ry_c + b_h:.1f} L {rx_c - b_w + arm:.1f} {ry_c + b_h:.1f} "
+        f"M {rx_c + b_w - arm:.1f} {ry_c + b_h:.1f} L {rx_c + b_w:.1f} {ry_c + b_h:.1f} L {rx_c + b_w:.1f} {ry_c + b_h - arm:.1f}"
+    )
+    body.append(
+        f'      <path d="{brackets}" fill="none" stroke="{palette.signal_vermilion}" stroke-width="1.4" />'
+    )
+    body.append(
+        f'      <circle cx="{rx_c:.1f}" cy="{ry_c:.1f}" r="5.8" fill="none" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.0" />'
+    )
+    body.append(
+        f'      <circle cx="{rx_c:.1f}" cy="{ry_c:.1f}" r="2.0" fill="{palette.signal_vermilion}" />'
+    )
+    body.append("    </g>")
+
+    # ---- VERTICAL /OpenAction TRIGGER WIRE (piercing from Layer 2 straight down into Layer 4!) ----
+    trig_top = iso_pt(stack_cx, cy_l2, -0.18, 0.22)
+    trig_bot = iso_pt(stack_cx, cy_l4, -0.18, 0.22)
+    body.append('    <g aria-hidden="true">')
+    body.append(
+        f'      <line x1="{trig_top[0]:.1f}" y1="{trig_top[1]:.1f}" '
+        f'x2="{trig_bot[0]:.1f}" y2="{trig_bot[1]:.1f}" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.0" stroke-dasharray="2.5 2" />'
+    )
+    body.append(
+        f'      <circle cx="{trig_bot[0]:.1f}" cy="{trig_bot[1]:.1f}" r="2.2" '
+        f'fill="{palette.signal_vermilion}" />'
+    )
+    body.append("    </g>")
+
+    # ---- LAYER 2: %PDF-1.7 /Catalog & /OpenAction ----
+    body.append('    <g class="hero-l2" aria-label="Layer 2: PDF Catalog and OpenAction Object Map">')
+    body.append(
+        iso_slab_edges(
+            stack_cx, cy_l2, 2.6, palette.bg_canvas, palette.rule_faint, palette.line_secondary, 0.7
+        )
+    )
+    body.append(
+        f'      <polygon points="{iso_poly_str(stack_cx, cy_l2, full_sheet)}" '
+        f'fill="{palette.bg_plate}" fill-opacity="{plate_fill_op}" '
+        f'stroke="{palette.line_primary}" stroke-width="0.95" stroke-linejoin="miter" />'
+    )
+    # Structural object reference tree inside Layer 2
+    nodes_l2 = (
+        (-0.55, -0.45, palette.line_primary),
+        (0.25, -0.45, palette.line_secondary),
+        (-0.18, 0.22, palette.signal_vermilion),  # /OpenAction trigger node!
+        (0.55, 0.35, palette.line_secondary),
+    )
+    # Tree rails
+    body.append(iso_line(stack_cx, cy_l2, -0.55, -0.45, 0.25, -0.45, palette.line_secondary, 0.85))
+    body.append(iso_line(stack_cx, cy_l2, -0.55, -0.45, -0.55, 0.22, palette.line_secondary, 0.85))
+    body.append(iso_line(stack_cx, cy_l2, -0.55, 0.22, -0.18, 0.22, palette.signal_vermilion, 1.0))
+    body.append(iso_line(stack_cx, cy_l2, 0.25, -0.45, 0.25, 0.35, palette.line_secondary, 0.85))
+    body.append(iso_line(stack_cx, cy_l2, 0.25, 0.35, 0.55, 0.35, palette.line_secondary, 0.85))
+    for nu, nv, ncol in nodes_l2:
+        nx, ny = iso_pt(stack_cx, cy_l2, nu, nv)
+        body.append(
+            f'      <rect x="{nx - 2.6:.1f}" y="{ny - 2.6:.1f}" width="5.2" height="5.2" rx="0" '
+            f'fill="{palette.bg_canvas}" stroke="{ncol}" stroke-width="1.0" />'
+        )
+    body.append("    </g>")
+
+    # ---- LAYER 1 (TOP): DECOY COVER SHEET (VT 0/63) ----
+    body.append('    <g class="hero-l1" aria-label="Layer 1: Harmless Decoy Cover Sheet">')
+    body.append(
+        iso_slab_edges(
+            stack_cx, cy_l1, 2.8, palette.bg_canvas, palette.rule_faint, palette.line_primary, 0.75
+        )
+    )
+    body.append(
+        f'      <polygon points="{iso_poly_str(stack_cx, cy_l1, cover_sheet)}" '
+        f'fill="{palette.bg_plate}" fill-opacity="0.90" '
+        f'stroke="{palette.line_primary}" stroke-width="1.15" stroke-linejoin="miter" />'
+    )
+    # Crisp folded document corner
+    body.append(
+        f'      <polygon points="{iso_poly_str(stack_cx, cy_l1, cover_fold)}" '
+        f'fill="{palette.bg_canvas}" stroke="{palette.line_primary}" stroke-width="0.9" />'
+    )
+    # Innocent decoy invoice typography bars inside Layer 1
+    body.append(iso_line(stack_cx, cy_l1, -0.74, -0.64, 0.16, -0.64, palette.line_primary, 1.4))
+    body.append(iso_line(stack_cx, cy_l1, -0.74, -0.34, 0.56, -0.34, palette.line_secondary, 0.9))
+    body.append(iso_line(stack_cx, cy_l1, -0.74, -0.10, 0.42, -0.10, palette.line_secondary, 0.85))
+    body.append(iso_line(stack_cx, cy_l1, -0.74, 0.16, 0.62, 0.16, palette.rule_strong, 0.85))
+    body.append(iso_line(stack_cx, cy_l1, -0.74, 0.40, 0.34, 0.40, palette.rule_strong, 0.85))
+    # Subtle sage verification tick mark stamped on decoy cover surface
+    tx_s, ty_s = iso_pt(stack_cx, cy_l1, 0.52, 0.58)
+    body.append(
+        f'      <circle cx="{tx_s:.1f}" cy="{ty_s:.1f}" r="5.5" fill="none" '
+        f'stroke="{palette.signal_sage}" stroke-width="0.9" />'
+    )
+    body.append(
+        f'      <path d="M {tx_s - 2.6:.1f} {ty_s + 0.2:.1f} L {tx_s - 0.6:.1f} {ty_s + 2.2:.1f} '
+        f'L {tx_s + 3.0:.1f} {ty_s - 2.0:.1f}" fill="none" '
+        f'stroke="{palette.signal_sage}" stroke-width="1.0" />'
+    )
+    body.append("    </g>")
+
+    # Quiet sage decoy stamp above Layer 1 (non-overlapping top-right triangle of stack)
+    body.append('    <g aria-label="VirusTotal 0 of 63 Decoy Stamp">')
+    body.append(
+        f'      <rect x="302" y="52" width="118" height="18" rx="0" fill="{palette.bg_canvas}" '
+        f'stroke="{palette.signal_sage}" stroke-width="0.85" />'
+    )
+    body.append(
+        f'      <circle cx="312" cy="61" r="2.2" fill="{palette.signal_sage}" />'
+    )
+    body.append(
+        f'      <text x="320" y="64.3" class="t-mono" font-size="9.5" font-weight="600" '
+        f'letter-spacing="0.45" fill="{palette.signal_sage}">DECOY · VT 0/63</text>'
+    )
+    body.append(
+        f'      <path d="M 302 61 L 288 61 L 278 72" fill="none" '
+        f'stroke="{palette.signal_sage}" stroke-width="0.75" stroke-dasharray="2 2" />'
+    )
+    body.append("    </g>")
+
+    # ---- ANIMATED HORIZONTAL X-RAY INSPECTION SLICE PLANE (rests on Layer 4) ----
+    body.append('    <g class="hero-xray" aria-hidden="true">')
+    body.append(
+        f'      <polygon points="{iso_poly_str(stack_cx, cy_l4, full_sheet, scale=1.08)}" '
+        f'fill="{palette.signal_vermilion}" fill-opacity="{xray_wash_op}" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.05" stroke-dasharray="6 3" />'
+    )
+    # Horizontal laser plane hairline + left Z-axis elevation pointer caret
+    body.append(
+        f'      <line x1="106" y1="{cy_l4:.1f}" x2="390" y2="{cy_l4:.1f}" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="0.85" stroke-opacity="0.75" />'
+    )
+    body.append(
+        f'      <polygon points="104,{cy_l4:.1f} 98,{cy_l4 - 3.2:.1f} 98,{cy_l4 + 3.2:.1f}" '
+        f'fill="{palette.signal_vermilion}" />'
+    )
+    body.append("    </g>")
+    body.append("  </g>")
+
+    # --- MONOTONIC NON-CROSSING CAD LEADER LINES (stack -> right callouts) ---
+    body.append('  <g aria-hidden="true">')
+    # Leader 1: L1 Cover (366, 94) -> (460, 94) -> (460, 78) -> (486, 78)
+    body.append(
+        f'    <path d="M 366 94 L 460 94 L 460 78 L 486 78" fill="none" '
+        f'stroke="{palette.rule_strong}" stroke-width="0.85" />'
+    )
+    body.append(f'    <circle cx="366" cy="94" r="1.7" fill="{palette.rule_strong}" />')
+    body.append(f'    <circle class="hero-dot-p1" cx="486" cy="78" r="2.4" fill="{palette.signal_sage}" />')
+
+    # Leader 2: L3 /ObjStm (386, 173) -> (452, 173) -> (452, 124) -> (486, 124)
+    body.append(
+        f'    <path d="M 386 173 L 452 173 L 452 124 L 486 124" fill="none" '
+        f'stroke="{palette.rule_strong}" stroke-width="0.85" />'
+    )
+    body.append(f'    <circle cx="386" cy="173" r="1.7" fill="{palette.rule_strong}" />')
+    body.append(f'    <circle class="hero-dot-p2" cx="486" cy="124" r="2.4" fill="{palette.ink_primary}" />')
+
+    # Leader 3 (VERMILION HERO): L4 /JS Payload (366, 208) -> (468, 208) -> (468, 170) -> (486, 170)
+    body.append(
+        f'    <path d="M 366 208 L 468 208 L 468 170 L 486 170" fill="none" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.15" />'
+    )
+    body.append(f'    <circle cx="366" cy="208" r="1.9" fill="{palette.signal_vermilion}" />')
+    body.append(
+        f'    <circle class="hero-dot-p3" cx="486" cy="170" r="2.8" fill="{palette.signal_vermilion}" />'
     )
 
-    # Left: Suspicious Artifact / PDF Object Tree
-    pdf_rows = [
-        (122.0, "HEADER", "OBJ 1", palette.ink_secondary, palette.ink_callout, False),
-        (143.0, "STREAM", "FLATE", palette.ink_secondary, palette.ink_callout, False),
-        (164.0, "/JS", "OBFUSC", palette.signal_vermilion, palette.signal_vermilion, True),
-        (185.0, "/AA", "AUTO", palette.signal_vermilion, palette.signal_vermilion_soft, True),
-    ]
-    pdf_row_markup: list[str] = [
-        f'    <line x1="67" y1="112" x2="67" y2="184" stroke="{palette.line_secondary}" stroke-width="0.75" />',
-    ]
-    for ry, key_lbl, meta_lbl, key_col, meta_col, is_hot in pdf_rows:
-        pdf_row_markup.append(
-            f'    <line x1="67" y1="{ry - 3.0:.1f}" x2="73" y2="{ry - 3.0:.1f}" '
-            f'stroke="{palette.signal_vermilion if is_hot else palette.line_secondary}" stroke-width="0.75" />'
-        )
-        if is_hot:
-            stroke_style = (
-                f'stroke="{palette.signal_vermilion}" stroke-width="0.85"'
-                if key_lbl == "/JS"
-                else f'stroke="{palette.signal_vermilion_soft}" stroke-width="0.75" stroke-dasharray="2.5 2"'
-            )
-            pdf_row_markup.append(
-                f'    <rect x="74" y="{ry - 11.5:.1f}" width="138" height="17" rx="0" '
-                f'fill="{palette.bg_canvas}" fill-opacity="0.72" {stroke_style} />'
-            )
-        weight = "700" if is_hot else "500"
-        pdf_row_markup.append(
-            f'    <text x="79" y="{ry:.1f}" class="t-mono" font-size="9.8" font-weight="{weight}" '
-            f'fill="{key_col}">{esc(key_lbl)}</text>'
-        )
-        if key_lbl == "STREAM":
-            pdf_row_markup.append(
-                f'    <rect x="128" y="{ry - 7.5:.1f}" width="36" height="8" rx="0" '
-                f'fill="url(#hero-hatch-sage-{theme})" stroke="{palette.line_secondary}" stroke-width="0.55" />'
-            )
-        pdf_row_markup.append(
-            f'    <text x="208" y="{ry:.1f}" text-anchor="end" class="t-mono" font-size="9.5" '
-            f'fill="{meta_col}">{esc(meta_lbl)}</text>'
-        )
+    # Leader 4 + animated IOC extraction vector pulse: L5 IOCs (366, 245) -> (476, 245) -> (476, 214) -> (486, 214)
+    ioc_path = "M 366 245 L 476 245 L 476 214 L 486 214"
+    body.append(
+        f'    <path d="{ioc_path}" fill="none" stroke="{palette.rule_strong}" stroke-width="0.85" />'
+    )
+    body.append(
+        f'    <path class="hero-ioc-pulse" d="{ioc_path}" fill="none" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.35" />'
+    )
+    body.append(f'    <circle cx="366" cy="245" r="1.7" fill="{palette.signal_vermilion}" />')
+    body.append(
+        f'    <circle class="hero-dot-p4" cx="486" cy="214" r="2.4" fill="{palette.signal_vermilion}" />'
+    )
+    # Tiny IOC indicator label along the bottom extraction rail
+    body.append(
+        f'    <text x="418" y="257" text-anchor="middle" class="t-mono" font-size="9.5" '
+        f'letter-spacing="0.4" fill="{palette.ink_callout}">URL · IP · DOM</text>'
+    )
+    body.append("  </g>")
 
-    artifact_svg = "\n".join(
-        [
-            '  <g aria-label="Suspicious PDF Artifact Wireframe">',
-            f'    <rect x="62" y="94" width="164" height="114" rx="0" '
-            f'fill="url(#hero-hatch-sage-{theme})" opacity="0.32" '
-            f'stroke="{palette.line_contour}" stroke-width="0.75" stroke-dasharray="3 3" />',
-            f'    <path d="M 56 88 L 204 88 L 220 104 L 220 202 L 56 202 Z" '
-            f'fill="{palette.bg_plate}" fill-opacity="0.96" stroke="{palette.line_primary}" stroke-width="1.0" />',
-            f'    <path d="M 204 88 L 204 104 L 220 104" fill="none" '
-            f'stroke="{palette.line_secondary}" stroke-width="0.85" />',
-            f'    <line x1="56" y1="106" x2="220" y2="106" stroke="{palette.rule_subtle}" stroke-width="0.75" />',
-            f'    <text x="64" y="100.5" class="t-mono" font-size="9.5" font-weight="600" '
-            f'letter-spacing="0.5" fill="{palette.ink_muted}">PDF OBJECT TREE</text>',
-            *pdf_row_markup,
-            '    <g clip-path="url(#hero-pdf-clip)" aria-hidden="true">',
-            '      <g class="hero-pdf-sweep">',
-            f'        <rect x="57" y="-22" width="162" height="22" fill="url(#hero-scan-grad-{theme})" />',
-            f'        <line x1="57" y1="0" x2="219" y2="0" stroke="{palette.signal_vermilion}" '
-            'stroke-width="1.15" stroke-opacity="0.86" />',
-            "      </g>",
-            "    </g>",
-            f'    <text x="138" y="220" text-anchor="middle" class="t-mono" font-size="9.5" '
-            f'letter-spacing="0.5" fill="{palette.ink_callout}">UNTRUSTED ARTIFACT</text>',
-            "  </g>",
-        ]
+    # --- RIGHT-CENTER: PROGRESSIVE-DISCLOSURE CAD CALLOUTS + VERNIER RISK SCALE ---
+    callouts = (
+        (
+            0,
+            78,
+            "P-01",
+            "DECOY COVER · VT 0/63",
+            "clean visual lure · zero AV hits",
+            palette.signal_sage,
+            palette.ink_primary,
+            palette.ink_muted,
+        ),
+        (
+            1,
+            124,
+            "P-02",
+            "FLATE /ObjStm STREAM",
+            "compressed objects + /OpenAction",
+            palette.ink_callout,
+            palette.ink_primary,
+            palette.ink_muted,
+        ),
+        (
+            2,
+            170,
+            "P-03",
+            "OBFUSCATED /JS EVASION",
+            "semantic decode · sandbox bypass",
+            palette.signal_vermilion,
+            palette.signal_vermilion,
+            palette.ink_secondary,
+        ),
+        (
+            3,
+            214,
+            "P-04",
+            "IOC & RISK SCORING",
+            "URLs · IPs · domains · snippets",
+            palette.ink_callout,
+            palette.ink_primary,
+            palette.ink_muted,
+        ),
     )
 
-    # Signal traces between Artifact and Sandbox + Injection Deflection
-    left_bus_svg = "\n".join(
-        [
-            '  <g aria-label="Artifact Signal Channels">',
-            # Clean structural AST channel into Sandbox
-            f'    <path d="M 220 128 L 328 128" fill="none" stroke="{palette.line_secondary}" '
-            'stroke-width="0.95" stroke-opacity="0.65" />',
-            f'    <path class="hero-packet-a" d="M 220 128 L 328 128" pathLength="100" '
-            f'fill="none" stroke="{palette.signal_sage}" stroke-width="1.85" '
-            'stroke-dasharray="16 84" />',
-            f'    <rect x="218" y="126" width="4" height="4" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.signal_sage}" stroke-width="0.9" />',
-            # Adversarial prompt-injection attack vector from /JS
-            f'    <path d="M 220 164 L 310 164" fill="none" stroke="{palette.signal_vermilion_soft}" '
-            'stroke-width="1.0" stroke-dasharray="3 2.5" stroke-opacity="0.72" />',
-            f'    <path class="hero-inject-pulse" d="M 220 164 L 310 164" pathLength="100" '
-            f'fill="none" stroke="{palette.signal_vermilion}" stroke-width="2.1" '
-            'stroke-dasharray="28 72" />',
-            f'    <rect x="218" y="162" width="4" height="4" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.signal_vermilion}" stroke-width="1.0" />',
-            # Deflected prompt-injection bounce trajectory
-            f'    <path d="M 310 166 L 284 195 L 266 208" fill="none" '
-            f'stroke="{palette.signal_vermilion_soft}" stroke-width="0.9" stroke-dasharray="2.5 2.5" />',
-            f'    <path class="hero-deflect-spark" d="M 310 166 L 284 195 L 266 208" pathLength="100" '
-            f'fill="none" stroke="{palette.signal_vermilion}" stroke-width="1.8" '
-            'stroke-dasharray="32 68" />',
-            '    <g class="inject-badge-group">',
-            f'      <rect x="216" y="209" width="68" height="16" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.signal_vermilion}" stroke-width="0.95" />',
-            f'      <text x="250" y="220.4" text-anchor="middle" class="t-mono" font-size="9.5" '
-            f'font-weight="700" fill="{palette.signal_vermilion}">INJECT ✕</text>',
-            "    </g>",
-            "  </g>",
-        ]
-    )
+    body.append('  <g aria-label="Progressive-Disclosure CAD Telemetry Callouts">')
+    for idx, cy_co, code, heading, sub, code_col, head_col, sub_col in callouts:
+        body.append(f'    <g clip-path="url(#hero-callout-clip-{idx}-{theme})">')
+        body.append(
+            f'      <text x="496" y="{cy_co + 3.2:.1f}" class="t-mono" font-size="9.5" '
+            f'font-weight="700" letter-spacing="0.5" fill="{code_col}">{esc(code)}</text>'
+        )
+        body.append(
+            f'      <text x="534" y="{cy_co + 3.2:.1f}" class="t-mono" font-size="10.2" '
+            f'font-weight="700" letter-spacing="0.45" fill="{head_col}">{esc(heading)}</text>'
+        )
+        body.append(
+            f'      <text x="534" y="{cy_co + 18.2:.1f}" class="t-mono" font-size="9.5" '
+            f'fill="{sub_col}">{esc(sub)}</text>'
+        )
+        body.append("    </g>")
+        # Vermilion drafting cursor sweeping across each callout on entrance
+        body.append(
+            f'    <rect class="co-cursor co-cursor-{idx}" x="496" y="{cy_co - 6:.1f}" '
+            f'width="2.2" height="12" rx="0" fill="{palette.signal_vermilion}" aria-hidden="true" />'
+        )
+    body.append("  </g>")
 
-    # Center: Agent Skill Sandbox + Vermilion Firewall + Sage HITL Approval Gate
-    ix_hit, iy_hit = 315.0, 164.0
-    sandbox_svg = "\n".join(
-        [
-            '  <g aria-label="Agent Skill Sandbox and Guardrail Gates">',
-            # Left Vermilion Prompt-Injection Firewall Gate
-            f'    <rect x="311" y="88" width="8" height="114" rx="0" '
-            f'fill="url(#hero-hatch-verm-{theme})" stroke="{palette.signal_vermilion}" stroke-width="1.15" />',
-            # Hitstop impact-frame lock reticle at injection bounce point
-            '    <g class="impact-reticle">',
-            f'      <circle cx="{ix_hit:.1f}" cy="{iy_hit:.1f}" r="11.5" fill="none" '
-            f'stroke="{palette.signal_vermilion}" stroke-width="1.05" stroke-dasharray="3 2.5" />',
-            f'      <path d="M {ix_hit - 8:.1f} {iy_hit - 4:.1f} L {ix_hit - 8:.1f} {iy_hit - 8:.1f} L {ix_hit - 4:.1f} {iy_hit - 8:.1f} '
-            f'M {ix_hit + 4:.1f} {iy_hit - 8:.1f} L {ix_hit + 8:.1f} {iy_hit - 8:.1f} L {ix_hit + 8:.1f} {iy_hit - 4:.1f} '
-            f'M {ix_hit + 8:.1f} {iy_hit + 4:.1f} L {ix_hit + 8:.1f} {iy_hit + 8:.1f} L {ix_hit + 4:.1f} {iy_hit + 8:.1f} '
-            f'M {ix_hit - 4:.1f} {iy_hit + 8:.1f} L {ix_hit - 8:.1f} {iy_hit + 8:.1f} L {ix_hit - 8:.1f} {iy_hit + 4:.1f}" '
-            f'fill="none" stroke="{palette.signal_vermilion}" stroke-width="1.25" />',
-            f'      <circle cx="{ix_hit:.1f}" cy="{iy_hit:.1f}" r="2.2" fill="{palette.signal_vermilion}" />',
-            "    </g>",
-            # Central Agent Skill Sandbox Chamber
-            f'    <rect x="328" y="88" width="174" height="114" rx="0" '
-            f'fill="{palette.bg_plate}" stroke="{palette.line_primary}" stroke-width="1.05" />',
-            f'    <rect x="332" y="92" width="166" height="106" rx="0" '
-            f'fill="none" stroke="{palette.rule_subtle}" stroke-width="0.7" />',
-            f'    <text x="415" y="104.5" text-anchor="middle" class="t-mono" font-size="9.5" '
-            f'font-weight="700" letter-spacing="0.75" fill="{palette.ink_secondary}">'
-            "AGENT SKILL SANDBOX</text>",
-            f'    <line x1="332" y1="110" x2="498" y2="110" stroke="{palette.rule_subtle}" stroke-width="0.75" />',
-            # Core SKILL.md schematic box
-            f'    <rect x="342" y="118" width="146" height="44" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.rule_strong}" stroke-width="0.9" />',
-            f'    <rect x="342" y="118" width="3" height="44" rx="0" fill="{palette.signal_sage}" />',
-            f'    <text x="417" y="137" text-anchor="middle" class="t-mono" font-size="13" '
-            f'font-weight="700" letter-spacing="0.8" fill="{palette.ink_primary}">SKILL.md</text>',
-            f'    <text x="417" y="153" text-anchor="middle" class="t-mono" font-size="9.5" '
-            f'letter-spacing="0.45" fill="{palette.ink_muted}">YAML + GUARDRAILS</text>',
-            # Lower dual-control strip inside chamber
-            f'    <rect x="342" y="170" width="68" height="20" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.rule_subtle}" stroke-width="0.8" />',
-            f'    <circle cx="352" cy="180" r="2.0" fill="{palette.signal_slate}" />',
-            f'    <text x="380" y="183.4" text-anchor="middle" class="t-mono" font-size="9.5" '
-            f'fill="{palette.ink_secondary}">SCHEMA</text>',
-            f'    <line x1="410" y1="180" x2="420" y2="180" stroke="{palette.line_secondary}" stroke-width="0.85" />',
-            f'    <rect x="420" y="170" width="68" height="20" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.rule_subtle}" stroke-width="0.8" />',
-            f'    <circle class="live-dot" cx="430" cy="180" r="2.0" fill="{palette.signal_sage}" />',
-            f'    <text x="458" y="183.4" text-anchor="middle" class="t-mono" font-size="9.5" '
-            f'fill="{palette.ink_secondary}">VERIFY</text>',
-            # Internal bridge from chamber to approval gate
-            f'    <line x1="502" y1="146" x2="510" y2="146" stroke="{palette.signal_sage}" stroke-width="1.2" />',
-            # Right Sage HITL Approval Gate
-            f'    <rect x="510" y="88" width="8" height="114" rx="0" '
-            f'fill="url(#hero-hatch-sage-{theme})" stroke="{palette.signal_sage}" stroke-width="1.15" />',
-            f'    <circle class="hitl-gate-ring" cx="514" cy="146" r="10.5" fill="none" '
-            f'stroke="{palette.signal_sage}" stroke-width="1.15" />',
-            f'    <circle cx="514" cy="146" r="2.3" fill="{palette.signal_sage}" />',
-            f'    <rect x="484" y="209" width="60" height="16" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.signal_sage}" stroke-width="0.95" />',
-            f'    <text x="514" y="220.4" text-anchor="middle" class="t-mono" font-size="9.5" '
-            f'font-weight="700" fill="{palette.signal_sage}">HITL ✓</text>',
-            "  </g>",
-        ]
+    # Architectural Risk Meter Readout (pure hairline drafting scale, NO chunky SaaS bars)
+    body.append('  <g aria-label="Architectural Risk Verdict Scale: 95 out of 100">')
+    body.append(
+        f'    <line x1="496" y1="244" x2="812" y2="244" stroke="{palette.rule_subtle}" stroke-width="0.75" />'
     )
+    body.append(
+        f'    <text x="496" y="264" class="t-mono" font-size="10" letter-spacing="1.15" '
+        f'fill="{palette.ink_callout}">VERDICT</text>'
+    )
+    body.append(
+        f'    <text class="t-mono hero-verdict-score" x="812" y="265" text-anchor="end" '
+        f'font-size="14.5" font-weight="700" letter-spacing="0.7" fill="{palette.signal_vermilion}">'
+        "95 / 100</text>"
+    )
+    # Vernier drafting axis: x=496..812 (width=316px; 95% = 300.2px -> x=796.2)
+    scale_x0, scale_w, scale_y = 496.0, 316.0, 276.0
+    score_len = round(scale_w * 0.95, 1)
+    score_x = round(scale_x0 + score_len, 1)
+    body.append(
+        f'    <line x1="{scale_x0:.1f}" y1="{scale_y:.1f}" x2="{scale_x0 + scale_w:.1f}" y2="{scale_y:.1f}" '
+        f'stroke="{palette.rule_strong}" stroke-width="0.8" />'
+    )
+    vernier_ticks = []
+    for step in range(0, 11):
+        tx = scale_x0 + (scale_w * step / 10.0)
+        h_up = 4.2 if step in (0, 5, 10) else 2.4
+        vernier_ticks.append(f"M {tx:.1f} {scale_y - h_up:.1f} L {tx:.1f} {scale_y + 2.4:.1f}")
+    body.append(
+        f'    <path d="{" ".join(vernier_ticks)}" stroke="{palette.rule_strong}" stroke-width="0.7" />'
+    )
+    # Razor-sharp vermilion needle trace + hairline target diamond at 95/100
+    body.append(
+        f'    <rect class="hero-vernier-bar" x="{scale_x0:.1f}" y="{scale_y - 1.1:.1f}" '
+        f'width="{score_len:.1f}" height="2.2" rx="0" fill="{palette.signal_vermilion}" />'
+    )
+    body.append(
+        f'    <line x1="{score_x:.1f}" y1="{scale_y - 5.2:.1f}" x2="{score_x:.1f}" y2="{scale_y + 5.2:.1f}" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.2" />'
+    )
+    body.append(
+        f'    <polygon points="{score_x:.1f},{scale_y - 3.2:.1f} {score_x + 3.2:.1f},{scale_y:.1f} '
+        f'{score_x:.1f},{scale_y + 3.2:.1f} {score_x - 3.2:.1f},{scale_y:.1f}" '
+        f'fill="{palette.signal_vermilion}" />'
+    )
+    body.append(
+        f'    <text x="496" y="295" class="t-mono" font-size="9.5" letter-spacing="0.42" '
+        f'fill="{palette.ink_secondary}">STATIC STRUCTURAL TRIAGE · AV BYPASS CAUGHT</text>'
+    )
+    body.append("  </g>")
 
-    # Right: Agent Harnesses Fan-Out (CLAUDE CODE, CODEX, COPILOT)
-    agent_targets = [
-        (89.0, "01", "CLAUDE CODE", palette.signal_sage, "M 518 146 L 574 146 L 574 104 L 622 104", "hero-packet-a"),
-        (131.0, "02", "CODEX", palette.ink_primary, "M 518 146 L 622 146", "hero-packet-b"),
-        (173.0, "03", "COPILOT", palette.signal_slate, "M 518 146 L 574 146 L 574 188 L 622 188", "hero-packet-c"),
-    ]
-    right_parts: list[str] = ['  <g aria-label="Verified Agent Harnesses">']
-    for ty, idx_lbl, name, accent_col, path_d, pkt_cls in agent_targets:
-        right_parts.append(
-            f'    <path d="{path_d}" fill="none" stroke="{palette.line_secondary}" '
-            'stroke-width="0.9" stroke-opacity="0.62" />'
-        )
-        right_parts.append(
-            f'    <path class="{pkt_cls}" d="{path_d}" pathLength="100" fill="none" '
-            f'stroke="{accent_col}" stroke-width="1.75" stroke-dasharray="15 85" />'
-        )
-    right_parts.append(
-        f'    <rect x="572" y="144" width="4" height="4" rx="0" '
-        f'fill="{palette.bg_canvas}" stroke="{palette.signal_sage}" stroke-width="0.95" />'
+    # --- BOTTOM EDITORIAL STRIP (y=308..384) ---
+    body.append('  <g aria-label="Editorial Summary">')
+    body.append(
+        f'    <line x1="24" y1="308" x2="816" y2="308" stroke="{palette.rule_subtle}" stroke-width="0.8" />'
     )
-    for ty, idx_lbl, name, accent_col, _, _ in agent_targets:
-        cy = ty + 15.0
-        text_y = optical_text_y(cy, 10.5)
-        right_parts.append(
-            f'    <rect x="622" y="{ty:.1f}" width="174" height="30" rx="0" '
-            f'fill="{palette.bg_plate}" stroke="{palette.rule_strong}" stroke-width="0.9" />'
-        )
-        right_parts.append(
-            f'    <rect x="622" y="{ty:.1f}" width="3" height="30" rx="0" fill="{accent_col}" />'
-        )
-        right_parts.append(
-            f'    <text x="634" y="{text_y:.1f}" class="t-mono" font-size="9.5" '
-            f'fill="{palette.ink_muted}">{idx_lbl}</text>'
-        )
-        right_parts.append(
-            f'    <text x="655" y="{text_y:.1f}" class="t-mono" font-size="10.5" '
-            f'font-weight="700" letter-spacing="0.7" fill="{palette.ink_primary}">{esc(name)}</text>'
-        )
-        dot_cls = ' class="live-dot"' if idx_lbl == "01" else ""
-        right_parts.append(
-            f'    <circle{dot_cls} cx="783" cy="{cy:.1f}" r="2.2" fill="{accent_col}" />'
-        )
-    right_parts.append(
-        f'    <text x="709" y="220" text-anchor="middle" class="t-mono" font-size="9.5" '
-        f'letter-spacing="0.5" fill="{palette.ink_callout}">VERIFIED TRIAGE OUTPUT</text>'
+    body.append(
+        f'    <text x="28" y="331" class="t-sans" font-size="14" font-weight="600" '
+        f'fill="{palette.ink_primary}">Reusable AI Agent Skills for defensive security operations.</text>'
     )
-    right_parts.append("  </g>")
-    right_svg = "\n".join(right_parts)
-
-    # Progressive-disclosure CAD Callouts
-    callouts_svg = "\n".join(
-        [
-            cad_callout(
-                74.0,
-                88.0,
-                88.0,
-                61.0,
-                "A-01  Artifact parser",
-                palette,
-                anchor="start",
-                delay="0.2s",
-            ),
-            cad_callout(
-                315.0,
-                88.0,
-                327.0,
-                61.0,
-                "G-02  Prompt-injection gate",
-                palette,
-                anchor="start",
-                delay="0.55s",
-                accent=palette.signal_vermilion,
-            ),
-            cad_callout(
-                514.0,
-                88.0,
-                530.0,
-                61.0,
-                "H-03  Human approval gate",
-                palette,
-                anchor="start",
-                delay="0.9s",
-                accent=palette.signal_sage,
-            ),
-        ]
+    body.append(
+        f'    <text x="28" y="350" class="t-sans" font-size="12.5" '
+        f'fill="{palette.ink_secondary}">Catching 0/63 AV-bypassing threats through structural analysis.</text>'
     )
-
-    # Bottom Editorial Manifesto
-    legend_y = 314.0
-    glyph_cy = legend_y - 3.6
-    editorial_svg = "\n".join(
-        [
-            f'  <line x1="28" y1="240" x2="812" y2="240" '
-            f'stroke="{palette.rule_faint}" stroke-width="0.65" />',
-            '  <g aria-label="Editorial Manifesto">',
-            f'    <text x="28" y="266" class="t-mono" font-size="14.5" '
-            f'fill="{palette.ink_primary}">'
-            "Reusable AI Agent Skills for defensive security operations.</text>",
-            f'    <text x="28" y="288" class="t-mono" font-size="14.5" '
-            f'fill="{palette.ink_primary}">'
-            "Open-standard workflows built for analysts — with guardrails first.</text>",
-            f'    <text x="28" y="{legend_y:.1f}" class="t-mono" font-size="10" '
-            f'fill="{palette.ink_muted}">'
-            "NLx64 Research Lab · Compatible with Claude Code · Codex · Copilot</text>",
-            "  </g>",
-            '  <g aria-label="Domain Legend">',
-            glyph_triangle(582.0, glyph_cy, 6.5, palette.signal_vermilion),
-            f'    <text x="590" y="{legend_y:.1f}" class="t-mono" font-size="10.5" '
-            f'fill="{palette.ink_secondary}">Triage</text>',
-            glyph_square(652.0, glyph_cy, 6.5, palette.ink_primary),
-            f'    <text x="660" y="{legend_y:.1f}" class="t-mono" font-size="10.5" '
-            f'fill="{palette.ink_secondary}">Agents</text>',
-            glyph_circle(724.0, glyph_cy, 6.5, palette.signal_sage),
-            f'    <text x="732" y="{legend_y:.1f}" class="t-mono" font-size="10.5" '
-            f'fill="{palette.ink_secondary}">Guardrails</text>',
-            "  </g>",
-        ]
+    body.append(
+        f'    <text x="28" y="369" class="t-mono" font-size="9.5" letter-spacing="0.35" '
+        f'fill="{palette.ink_muted}">NLx64 · pdf-triage-plus · Claude Code · Codex · GitHub Copilot</text>'
     )
-
-    body = "\n".join(
-        [
-            plate_backdrop(spec, palette),
-            registration_marks(spec, palette, inset=12),
-            header_svg,
-            axes_svg,
-            artifact_svg,
-            left_bus_svg,
-            sandbox_svg,
-            right_svg,
-            callouts_svg,
-            editorial_svg,
-        ]
+    # Architectural Legend: ▲ Dissection  ■ Deobfuscation  ● Guardrails
+    body.append(glyph_triangle(548.0, 365.5, 6.2, palette.signal_vermilion))
+    body.append(
+        f'    <text x="556" y="369" class="t-mono" font-size="9.5" '
+        f'fill="{palette.ink_secondary}">Dissection</text>'
     )
+    body.append(glyph_square(638.0, 365.5, 5.8, palette.ink_primary))
+    body.append(
+        f'    <text x="646" y="369" class="t-mono" font-size="9.5" '
+        f'fill="{palette.ink_secondary}">Deobfuscation</text>'
+    )
+    body.append(glyph_circle(744.0, 365.5, 6.0, palette.signal_sage))
+    body.append(
+        f'    <text x="752" y="369" class="t-mono" font-size="9.5" '
+        f'fill="{palette.ink_secondary}">Guardrails</text>'
+    )
+    body.append("  </g>")
 
     return svg_document(
         spec=spec,
-        title="CyberSec-Skills — Defensive AI Agent Skills Architecture",
+        title="CyberSec-Skills — Exploded Isometric X-Ray Dissection of an Infected PDF (VT 0/63 to 95/100 Risk)",
         desc=(
-            "Architectural CAD blueprint showing a suspicious PDF object tree feeding into "
-            "an Agent Skill Sandbox with a vermilion prompt-injection firewall gate and "
-            "sage human-in-the-loop approval gate routing verified triage outputs to "
-            "Claude Code, Codex, and Copilot."
+            "Architectural exploded 5-layer isometric technical dissection of an AV-bypassing "
+            "PDF (invoice_2026.pdf) showing a decoy VT 0/63 cover, PDF Catalog and OpenAction, "
+            "decompressing FlateDecode ObjStm stream, obfuscated JavaScript evasion payload "
+            "caught by an X-ray scan slice, and 95/100 structural risk scoring with IOC extraction."
         ),
         style_css=style_css,
         defs_body=defs_body,
-        body=body,
+        body="\n".join(body),
         reduced_motion_rules=reduced_motion_rules,
     )
 
 
 # ---------------------------------------------------------------------------
-# ARCHITECTURE TRIPTYCH (840 x 278)
+# PLATE 2: ABOUT-SKILL (840 x 340, rx="0")
+# LIVE 5-STAGE DISSECTION RIBBON + ASYMMETRIC SWISS SPEC SHEET
 # ---------------------------------------------------------------------------
 
 
-def _render_panel_pdf_triage(palette: ThemePalette) -> str:
+def _stage_micro_icon(stage_idx: int, cx: float, cy: float, stroke: str, accent: str) -> str:
+    """Bespoke minimalist drafting micro-icon inside each of the 5 ribbon crosshair nodes."""
+    if stage_idx == 0:  # 01 PARSE — document tree brackets
+        return (
+            f'      <path d="M {cx - 4:.1f} {cy - 4.5:.1f} L {cx - 4:.1f} {cy + 4.5:.1f} '
+            f'M {cx - 4:.1f} {cy - 2:.1f} L {cx + 4:.1f} {cy - 2:.1f} '
+            f'M {cx - 4:.1f} {cy + 2.5:.1f} L {cx + 2.5:.1f} {cy + 2.5:.1f}" '
+            f'fill="none" stroke="{stroke}" stroke-width="1.1" />'
+        )
+    if stage_idx == 1:  # 02 DECOMPRESS — expanding layer chevrons
+        return (
+            f'      <path d="M {cx - 5:.1f} {cy - 1.2:.1f} L {cx:.1f} {cy - 4.8:.1f} L {cx + 5:.1f} {cy - 1.2:.1f} '
+            f'M {cx - 5:.1f} {cy + 1.8:.1f} L {cx:.1f} {cy + 5.2:.1f} L {cx + 5:.1f} {cy + 1.8:.1f}" '
+            f'fill="none" stroke="{stroke}" stroke-width="1.1" />'
+        )
+    if stage_idx == 2:  # 03 DEOBFUSCATE — decoded < / > code glyphs
+        return (
+            f'      <path d="M {cx - 3.5:.1f} {cy - 3.5:.1f} L {cx - 6.5:.1f} {cy:.1f} L {cx - 3.5:.1f} {cy + 3.5:.1f} '
+            f'M {cx + 3.5:.1f} {cy - 3.5:.1f} L {cx + 6.5:.1f} {cy:.1f} L {cx + 3.5:.1f} {cy + 3.5:.1f} '
+            f'M {cx + 1.2:.1f} {cy - 4.2:.1f} L {cx - 1.2:.1f} {cy + 4.2:.1f}" '
+            f'fill="none" stroke="{stroke}" stroke-width="1.05" />'
+        )
+    if stage_idx == 3:  # 04 DETECT — evasion reticle eye/shield
+        return (
+            f'      <polygon points="{cx:.1f},{cy - 5.2:.1f} {cx + 5.2:.1f},{cy:.1f} '
+            f'{cx:.1f},{cy + 5.2:.1f} {cx - 5.2:.1f},{cy:.1f}" fill="none" '
+            f'stroke="{stroke}" stroke-width="1.05" />\n'
+            f'      <circle cx="{cx:.1f}" cy="{cy:.1f}" r="1.8" fill="{accent}" />'
+        )
+    # 05 SCORE — vermilion verdict core target
+    return (
+        f'      <rect x="{cx - 4.2:.1f}" y="{cy - 4.2:.1f}" width="8.4" height="8.4" rx="0" '
+        f'fill="none" stroke="{accent}" stroke-width="1.15" />\n'
+        f'      <circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.2" fill="{accent}" />'
+    )
+
+
+def render_about_skill(palette: ThemePalette) -> str:
+    spec = CanvasSpec(width=840, height=340)
     theme = palette.name
-    parts: list[str] = []
+    is_dark = theme == "dark"
+    grid_op = "0.28" if is_dark else "0.40"
 
-    # Subtle background architectural grid
-    for gx in range(28, 252, 28):
-        parts.append(
-            f'      <line x1="{gx}" y1="0" x2="{gx}" y2="168" '
-            f'stroke="{palette.line_contour}" stroke-width="0.45" opacity="0.55" />'
-        )
-    for gy in range(28, 168, 28):
-        parts.append(
-            f'      <line x1="0" y1="{gy}" x2="252" y2="{gy}" '
-            f'stroke="{palette.line_contour}" stroke-width="0.45" opacity="0.55" />'
-        )
+    rail_y = 104.0
+    rail_x0, rail_x1 = 44.0, 796.0
+    rail_len = rail_x1 - rail_x0  # 752px
+    node_xs = (104.0, 262.0, 420.0, 578.0, 736.0)
 
-    # Stacked PDF object layers OBJ 1..N
-    layers = [
-        (16.0, "OBJ 1", "HDR", False),
-        (44.0, "OBJ 2", "STM", False),
-        (72.0, "OBJ 3", "/JS", True),
-        (100.0, "OBJ 4", "/AA", True),
-        (128.0, "OBJ N", "EOF", False),
-    ]
-    for ly, obj_id, obj_tag, is_hot in layers:
-        stroke_col = palette.signal_vermilion if is_hot else palette.line_secondary
-        fill_col = palette.bg_canvas if is_hot else palette.bg_plate
-        parts.append(
-            f'      <rect x="16" y="{ly:.1f}" width="128" height="20" rx="0" '
-            f'fill="{fill_col}" stroke="{stroke_col}" stroke-width="{1.0 if is_hot else 0.75}" />'
-        )
-        parts.append(
-            f'      <rect x="16" y="{ly:.1f}" width="3" height="20" rx="0" '
-            f'fill="{palette.signal_vermilion if is_hot else palette.rule_strong}" />'
-        )
-        parts.append(
-            f'      <text x="26" y="{ly + 13.4:.1f}" class="t-mono" font-size="9.5" '
-            f'font-weight="{700 if is_hot else 500}" '
-            f'fill="{palette.ink_primary if is_hot else palette.ink_secondary}">{obj_id}</text>'
-        )
-        # Structural density bars
-        bar_w = 34 if is_hot else 24
-        parts.append(
-            f'      <rect x="74" y="{ly + 6.5:.1f}" width="{bar_w}" height="6.5" rx="0" '
-            f'fill="url(#arch-hatch-{theme})" stroke="{stroke_col}" stroke-width="0.5" />'
-        )
-        parts.append(
-            f'      <text x="138" y="{ly + 13.4:.1f}" text-anchor="end" class="t-mono" '
-            f'font-size="9.5" font-weight="{700 if is_hot else 400}" '
-            f'fill="{palette.signal_vermilion if is_hot else palette.ink_callout}">{obj_tag}</text>'
-        )
-
-    # Connector lines from OBJ 3 and OBJ 4 to lock reticle
-    lx, ly = 198.0, 92.0
-    parts.append(
-        f'      <path d="M 144 82 L 166 82 L 180 92 L {lx:.1f} {ly:.1f}" fill="none" '
-        f'stroke="{palette.signal_vermilion_soft}" stroke-width="0.9" />'
-    )
-    parts.append(
-        f'      <path class="arch-trace arch-trace-fast" d="M 144 82 L 166 82 L 180 92 L {lx:.1f} {ly:.1f}" '
-        f'pathLength="100" fill="none" stroke="{palette.signal_vermilion}" stroke-width="1.75" '
-        'stroke-dasharray="22 78" />'
-    )
-    parts.append(
-        f'      <path d="M 144 110 L 166 110 L 180 92" fill="none" '
-        f'stroke="{palette.signal_vermilion_soft}" stroke-width="0.85" stroke-dasharray="2.5 2.5" />'
-    )
-
-    # Vertical structural scan sweep across OBJ 1..N
-    parts.append('      <g class="arch-pdf-sweep">')
-    parts.append(
-        f'        <rect x="14" y="-26" width="132" height="26" fill="url(#arch-sweep-{theme})" />'
-    )
-    parts.append(
-        f'        <line x1="14" y1="0" x2="146" y2="0" '
-        f'stroke="{palette.signal_vermilion}" stroke-width="1.25" stroke-opacity="0.88" />'
-    )
-    parts.append("      </g>")
-
-    # Vermilion evasion lock reticle
-    parts.append(
-        f'      <circle cx="{lx:.1f}" cy="{ly:.1f}" r="22.0" fill="none" '
-        f'stroke="{palette.signal_vermilion_soft}" stroke-width="0.75" stroke-dasharray="3 3.5" />'
-    )
-    parts.append(
-        f'      <circle class="arch-lock-ring" cx="{lx:.1f}" cy="{ly:.1f}" r="14.0" '
-        f'fill="none" stroke="{palette.signal_vermilion}" stroke-width="1.2" />'
-    )
-    parts.append('      <g class="arch-lock-brackets">')
-    parts.append(
-        f'        <path d="M {lx - 11:.1f} {ly - 6:.1f} L {lx - 11:.1f} {ly - 11:.1f} L {lx - 6:.1f} {ly - 11:.1f} '
-        f'M {lx + 6:.1f} {ly - 11:.1f} L {lx + 11:.1f} {ly - 11:.1f} L {lx + 11:.1f} {ly - 6:.1f} '
-        f'M {lx + 11:.1f} {ly + 6:.1f} L {lx + 11:.1f} {ly + 11:.1f} L {lx + 6:.1f} {ly + 11:.1f} '
-        f'M {lx - 6:.1f} {ly + 11:.1f} L {lx - 11:.1f} {ly + 11:.1f} L {lx - 11:.1f} {ly + 6:.1f}" '
-        f'fill="none" stroke="{palette.signal_vermilion}" stroke-width="1.2" />'
-    )
-    parts.append("      </g>")
-    parts.append(
-        f'      <circle cx="{lx:.1f}" cy="{ly:.1f}" r="2.2" fill="{palette.signal_vermilion}" />'
-    )
-
-    # Lock labels
-    parts.append(
-        f'      <rect x="162" y="22" width="72" height="17" rx="0" '
-        f'fill="{palette.bg_canvas}" stroke="{palette.rule_subtle}" stroke-width="0.8" />'
-    )
-    parts.append(
-        f'      <text x="198" y="33.8" text-anchor="middle" class="t-mono" font-size="9.5" '
-        f'fill="{palette.ink_secondary}">AV 0/63</text>'
-    )
-    parts.append(
-        f'      <rect x="153" y="130" width="90" height="18" rx="0" '
-        f'fill="{palette.bg_canvas}" stroke="{palette.signal_vermilion}" stroke-width="0.9" />'
-    )
-    parts.append(
-        f'      <text x="198" y="142.3" text-anchor="middle" class="t-mono" font-size="9.5" '
-        f'font-weight="700" fill="{palette.signal_vermilion}">EVASION LOCK</text>'
-    )
-
-    return "\n".join(parts)
-
-
-def _render_panel_harnesses(palette: ThemePalette) -> str:
-    parts: list[str] = []
-
-    # Subtle architectural background blocks (matching NLx64 Agentic AI blueprint feel)
-    bg_blocks = (
-        (10, 10, 22, 14), (38, 10, 26, 14), (70, 10, 20, 14), (98, 10, 24, 18),
-        (10, 134, 24, 18), (40, 134, 30, 18), (76, 134, 24, 18), (106, 134, 24, 18),
-    )
-    for bx, by, bw, bh in bg_blocks:
-        parts.append(
-            f'      <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="0" '
-            f'fill="none" stroke="{palette.line_contour}" stroke-width="0.6" opacity="0.72" />'
-        )
-
-    # Central/Left agentskills.io SKILL.md Hub
-    parts.append(
-        f'      <rect x="16" y="54" width="86" height="58" rx="0" '
-        f'fill="{palette.bg_canvas}" stroke="{palette.line_primary}" stroke-width="1.05" />'
-    )
-    parts.append(
-        f'      <rect x="16" y="54" width="86" height="3" rx="0" fill="{palette.signal_sage}" />'
-    )
-    parts.append(
-        f'      <text x="59" y="79" text-anchor="middle" class="t-mono" font-size="11.5" '
-        f'font-weight="700" fill="{palette.ink_primary}">SKILL.md</text>'
-    )
-    parts.append(
-        f'      <text x="59" y="96" text-anchor="middle" class="t-mono" font-size="9.5" '
-        f'fill="{palette.ink_muted}">YAML + MD</text>'
-    )
-
-    # Orthogonal dispatch buses to CLAUDE, CODEX, COPILOT
-    targets = [
-        (20.0, "CLAUDE", palette.signal_vermilion, "M 102 83 L 128 83 L 128 35 L 154 35", "arch-trace-fast", "0s"),
-        (68.0, "CODEX", palette.signal_sage, "M 102 83 L 154 83", "arch-trace-mid", "-2.2s"),
-        (116.0, "COPILOT", palette.signal_slate, "M 102 83 L 128 83 L 128 131 L 154 131", "arch-trace-slow", "-4.5s"),
-    ]
-    for ty, name, accent, path_d, trace_cls, delay in targets:
-        parts.append(
-            f'      <path d="{path_d}" fill="none" stroke="{palette.line_secondary}" '
-            'stroke-width="0.9" stroke-opacity="0.65" />'
-        )
-        parts.append(
-            f'      <path class="arch-trace {trace_cls}" d="{path_d}" pathLength="100" '
-            f'fill="none" stroke="{accent}" stroke-width="1.8" stroke-dasharray="18 82" '
-            f'style="animation-delay: {delay};" />'
-        )
-    parts.append(
-        f'      <rect x="125.5" y="80.5" width="5" height="5" rx="0" '
-        f'fill="{palette.bg_plate}" stroke="{palette.ink_primary}" stroke-width="1.0" />'
-    )
-
-    for ty, name, accent, _, _, _ in targets:
-        parts.append(
-            f'      <rect x="154" y="{ty:.1f}" width="82" height="30" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.rule_strong}" stroke-width="0.9" />'
-        )
-        parts.append(
-            f'      <rect x="154" y="{ty:.1f}" width="3" height="30" rx="0" fill="{accent}" />'
-        )
-        parts.append(
-            f'      <text x="166" y="{ty + 18.4:.1f}" class="t-mono" font-size="10.2" '
-            f'font-weight="700" letter-spacing="0.6" fill="{palette.ink_primary}">{name}</text>'
-        )
-        parts.append(
-            f'      <circle class="arch-live-dot" cx="226" cy="{ty + 15.0:.1f}" r="2.1" fill="{accent}" />'
-        )
-
-    return "\n".join(parts)
-
-
-def _render_panel_guardrails(palette: ThemePalette) -> str:
-    parts: list[str] = []
-    cx, cy = 53.0, 84.0
-
-    # Crosshair datum lines
-    parts.append(
-        f'      <line x1="10" y1="{cy:.1f}" x2="100" y2="{cy:.1f}" '
-        f'stroke="{palette.line_contour}" stroke-width="0.55" />'
-    )
-    parts.append(
-        f'      <line x1="{cx:.1f}" y1="22" x2="{cx:.1f}" y2="146" '
-        f'stroke="{palette.line_contour}" stroke-width="0.55" />'
-    )
-
-    # Rotating outer calibration ring
-    parts.append('      <g class="arch-orbit-ring">')
-    parts.append(
-        f'        <circle cx="{cx:.1f}" cy="{cy:.1f}" r="40.0" fill="none" '
-        f'stroke="{palette.line_secondary}" stroke-width="0.7" stroke-dasharray="4 5" />'
-    )
-    parts.append(
-        f'        <path d="M {cx:.1f} {cy - 44:.1f} L {cx:.1f} {cy - 37:.1f} '
-        f'M {cx:.1f} {cy + 37:.1f} L {cx:.1f} {cy + 44:.1f}" '
-        f'stroke="{palette.line_secondary}" stroke-width="0.85" />'
-    )
-    parts.append("      </g>")
-
-    # Pulsing Sage outer defensive boundary arc
-    parts.append(
-        f'      <path class="arch-guard-sage" d="M {cx - 25:.1f} {cy - 21:.1f} '
-        f'A 33 33 0 1 1 {cx - 25:.1f} {cy + 21:.1f}" fill="none" '
-        f'stroke="{palette.signal_sage}" stroke-width="2.1" />'
-    )
-    # Pulsing Vermilion inner injection-firewall arc
-    parts.append(
-        f'      <path class="arch-guard-verm" d="M {cx - 11:.1f} {cy - 17:.1f} '
-        f'A 21 21 0 1 0 {cx - 11:.1f} {cy + 17:.1f}" fill="none" '
-        f'stroke="{palette.signal_vermilion}" stroke-width="1.8" />'
-    )
-    # Central core diamond
-    parts.append(
-        f'      <polygon points="{cx:.1f},{cy - 7:.1f} {cx + 7:.1f},{cy:.1f} '
-        f'{cx:.1f},{cy + 7:.1f} {cx - 7:.1f},{cy:.1f}" '
-        f'fill="{palette.bg_canvas}" stroke="{palette.ink_primary}" stroke-width="1.1" />'
-    )
-    parts.append(
-        f'      <circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.1" fill="{palette.signal_sage}" />'
-    )
-
-    # 3 Core Controls
-    controls = [
-        (22.0, "PROMPT INJECTION", palette.signal_vermilion, "M 83 58 L 99 37 L 111 37"),
-        (69.0, "VERIFICATION", palette.signal_slate, "M 86 84 L 111 84"),
-        (116.0, "APPROVAL GATE", palette.signal_sage, "M 83 110 L 99 131 L 111 131"),
-    ]
-    for cy_box, lbl, accent, rail_d in controls:
-        parts.append(
-            f'      <path d="{rail_d}" fill="none" stroke="{palette.line_secondary}" '
-            'stroke-width="0.85" stroke-dasharray="2.5 2" />'
-        )
-        parts.append(
-            f'      <rect x="111" y="{cy_box:.1f}" width="131" height="30" rx="0" '
-            f'fill="{palette.bg_canvas}" stroke="{palette.rule_strong}" stroke-width="0.85" />'
-        )
-        parts.append(
-            f'      <rect x="111" y="{cy_box:.1f}" width="3" height="30" rx="0" fill="{accent}" />'
-        )
-        parts.append(
-            f'      <text x="120" y="{cy_box + 18.4:.1f}" class="t-mono" font-size="9.5" '
-            f'font-weight="700" letter-spacing="0.25" fill="{palette.ink_primary}">{lbl}</text>'
-        )
-        parts.append(
-            f'      <circle class="arch-live-dot" cx="233" cy="{cy_box + 15.0:.1f}" r="2.0" fill="{accent}" />'
-        )
-
-    parts.append(
-        f'      <text x="{cx:.1f}" y="152" text-anchor="middle" class="t-mono" font-size="9.5" '
-        f'fill="{palette.ink_callout}">BOUNDARY</text>'
-    )
-    return "\n".join(parts)
-
-
-def render_architecture(palette: ThemePalette) -> str:
-    spec = CanvasSpec(width=840, height=278)
-    theme = palette.name
-    cols = grid_columns(spec.width, 24, 3, 18)
-
-    defs_parts: list[str] = [
-        f'    <linearGradient id="arch-sweep-{theme}" x1="0%" y1="0%" x2="0%" y2="100%">\n'
-        f'      <stop offset="0%" stop-color="{palette.signal_vermilion}" stop-opacity="0" />\n'
-        f'      <stop offset="100%" stop-color="{palette.signal_vermilion}" stop-opacity="0.24" />\n'
-        f"    </linearGradient>",
-        f'    <pattern id="arch-hatch-{theme}" width="4" height="4" '
-        'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">\n'
-        f'      <line x1="0" y1="0" x2="0" y2="4" stroke="{palette.hatch_light}" '
-        'stroke-width="0.65" opacity="0.55" />\n'
-        "    </pattern>",
-    ]
-    for idx in range(3):
-        defs_parts.append(
-            f'    <clipPath id="arch-clip-{idx}-{theme}">\n'
-            '      <rect x="0" y="0" width="252" height="168" />\n'
-            "    </clipPath>"
-        )
-    defs_body = "\n".join(defs_parts)
+    defs_body = f"""    <pattern id="about-grid-{theme}" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="{palette.rule_faint}" stroke-width="0.6" />
+    </pattern>
+    <clipPath id="about-ribbon-clip-{theme}">
+      <rect x="24" y="39" width="792" height="162" />
+    </clipPath>"""
 
     style_css = f"""
-      @keyframes archDashFlow {{
-        from {{ stroke-dashoffset: 100; }}
-        to {{ stroke-dashoffset: 0; }}
+      @keyframes ribbon-pulse-travel {{
+        0% {{ stroke-dashoffset: 780; opacity: 0.25; }}
+        6% {{ opacity: 1; }}
+        86% {{ stroke-dashoffset: -40; opacity: 1; }}
+        96%, 100% {{ stroke-dashoffset: -80; opacity: 0; }}
       }}
-      @keyframes archPdfSweep {{
-        0% {{ transform: translateY(-10px); opacity: 0; }}
-        10% {{ opacity: 0.95; }}
-        52% {{ transform: translateY(96px); opacity: 0.95; }}
-        62% {{ transform: translateY(96px); opacity: 0.95; }}
-        90% {{ transform: translateY(156px); opacity: 0.72; }}
-        100% {{ transform: translateY(172px); opacity: 0; }}
+      @keyframes ribbon-ring-0 {{
+        0%, 6%, 24%, 100% {{ opacity: 0.18; transform: scale(1.0); }}
+        11%, 17% {{ opacity: 1; transform: scale(1.08); }}
       }}
-      @keyframes archLockRing {{
-        0% {{ opacity: 0.85; transform: scale(0.78); }}
-        65% {{ opacity: 0.16; transform: scale(1.38); }}
-        100% {{ opacity: 0.85; transform: scale(0.78); }}
+      @keyframes ribbon-ring-1 {{
+        0%, 22%, 41%, 100% {{ opacity: 0.18; transform: scale(1.0); }}
+        28%, 34% {{ opacity: 1; transform: scale(1.08); }}
       }}
-      @keyframes archLockBrackets {{
-        0%, 100% {{ opacity: 0.65; transform: scale(1.1); }}
-        50% {{ opacity: 1; transform: scale(0.94); }}
+      @keyframes ribbon-ring-2 {{
+        0%, 39%, 58%, 100% {{ opacity: 0.18; transform: scale(1.0); }}
+        45%, 51% {{ opacity: 1; transform: scale(1.08); }}
       }}
-      @keyframes archOrbit {{
-        0% {{ transform: rotate(0deg); }}
-        100% {{ transform: rotate(360deg); }}
+      @keyframes ribbon-ring-3 {{
+        0%, 56%, 75%, 100% {{ opacity: 0.18; transform: scale(1.0); }}
+        62%, 68% {{ opacity: 1; transform: scale(1.08); }}
       }}
-      @keyframes archArcPulse {{
-        0%, 100% {{ opacity: 0.45; transform: scale(0.96); }}
-        50% {{ opacity: 1; transform: scale(1.04); }}
+      @keyframes ribbon-ring-4 {{
+        0%, 73%, 96%, 100% {{ opacity: 0.35; transform: scale(1.0); }}
+        79%, 89% {{ opacity: 1; transform: scale(1.10); }}
       }}
-      @keyframes archSoftPulse {{
-        0%, 100% {{ opacity: 0.42; }}
-        50% {{ opacity: 1; }}
+      @keyframes handshake-bus-flow {{
+        0% {{ stroke-dashoffset: 96; opacity: 0.35; }}
+        45% {{ stroke-dashoffset: 0; opacity: 1; }}
+        85% {{ stroke-dashoffset: -72; opacity: 0.55; }}
+        100% {{ stroke-dashoffset: -96; opacity: 0.35; }}
       }}
-      .arch-trace-fast {{
-        animation: archDashFlow {MOTION["trace_fast"]} linear infinite;
+      @keyframes handshake-dot-pulse {{
+        0%, 100% {{ opacity: 0.55; transform: scale(0.9); }}
+        50% {{ opacity: 1; transform: scale(1.18); }}
       }}
-      .arch-trace-mid {{
-        animation: archDashFlow {MOTION["trace_mid"]} linear infinite;
+      .ribbon-pulse {{
+        stroke-dasharray: 46 740;
+        animation: ribbon-pulse-travel {MOTION["cycle"]} linear infinite;
       }}
-      .arch-trace-slow {{
-        animation: archDashFlow {MOTION["trace_slow"]} linear infinite;
-      }}
-      .arch-pdf-sweep {{
+      .ribbon-ring {{
         transform-box: fill-box;
-        transform-origin: center top;
-        animation: archPdfSweep {MOTION["scan"]} {EASE_IN_OUT} infinite;
+        transform-origin: center;
       }}
-      .arch-lock-ring {{
+      .ribbon-ring-0 {{ animation: ribbon-ring-0 {MOTION["cycle"]} {EASE_OUT} infinite; }}
+      .ribbon-ring-1 {{ animation: ribbon-ring-1 {MOTION["cycle"]} {EASE_OUT} infinite; }}
+      .ribbon-ring-2 {{ animation: ribbon-ring-2 {MOTION["cycle"]} {EASE_OUT} infinite; }}
+      .ribbon-ring-3 {{ animation: ribbon-ring-3 {MOTION["cycle"]} {EASE_OUT} infinite; }}
+      .ribbon-ring-4 {{ animation: ribbon-ring-4 {MOTION["cycle"]} {EASE_OUT} infinite; }}
+      .handshake-pulse {{
+        stroke-dasharray: 18 78;
+        animation: handshake-bus-flow {MOTION["cycle"]} linear infinite;
+      }}
+      .handshake-dot {{
         transform-box: fill-box;
-        transform-origin: center center;
-        animation: archLockRing {MOTION["pulse"]} {EASE_IN_OUT} infinite;
-      }}
-      .arch-lock-brackets {{
-        transform-box: fill-box;
-        transform-origin: center center;
-        animation: archLockBrackets {MOTION["pulse"]} {EASE_IN_OUT} infinite;
-      }}
-      .arch-orbit-ring {{
-        transform-box: fill-box;
-        transform-origin: center center;
-        animation: archOrbit {MOTION["orbit"]} linear infinite;
-      }}
-      .arch-guard-sage {{
-        transform-box: fill-box;
-        transform-origin: center center;
-        animation: archArcPulse {MOTION["pulse"]} {EASE_IN_OUT} infinite;
-      }}
-      .arch-guard-verm {{
-        transform-box: fill-box;
-        transform-origin: center center;
-        animation: archArcPulse {MOTION["trace_mid"]} {EASE_IN_OUT} -3.2s infinite;
-      }}
-      .arch-live-dot {{
-        animation: archSoftPulse {MOTION["pulse"]} {EASE_IN_OUT} infinite;
+        transform-origin: center;
+        animation: handshake-dot-pulse {MOTION["pulse"]} {EASE_IN_OUT} infinite;
       }}
     """.strip()
 
     reduced_motion_rules = """
-        .arch-trace {
+        .ribbon-ring, .handshake-dot {
+          transform: none !important;
+          opacity: 0.9 !important;
+        }
+        .ribbon-pulse, .handshake-pulse {
           stroke-dasharray: none !important;
           stroke-dashoffset: 0 !important;
-          opacity: 0.85 !important;
-        }
-        .arch-pdf-sweep {
-          transform: translateY(96px) !important;
-          opacity: 0.45 !important;
-        }
-        .arch-lock-ring,
-        .arch-lock-brackets,
-        .arch-orbit-ring,
-        .arch-guard-sage,
-        .arch-guard-verm {
-          opacity: 0.85 !important;
-          transform: none !important;
-        }
-        .arch-live-dot {
-          opacity: 1 !important;
+          opacity: 0.35 !important;
         }
     """.strip()
 
-    panels = (
-        (
-            "PDF-TRIAGE-PLUS",
-            "DOC-01",
-            "structural PDF object & evasion scan",
-            _render_panel_pdf_triage(palette),
-            "triangle",
-            palette.signal_vermilion,
-        ),
-        (
-            "AGENT HARNESSES",
-            "STD-02",
-            "portable agentskills.io YAML + MD",
-            _render_panel_harnesses(palette),
-            "square",
-            palette.ink_primary,
-        ),
-        (
-            "GUARDRAILS",
-            "CTL-03",
-            "prompt injection, verification & HITL",
-            _render_panel_guardrails(palette),
-            "circle",
-            palette.signal_sage,
-        ),
-    )
-
-    body_parts: list[str] = [
+    body: list[str] = [
         plate_backdrop(spec, palette),
         registration_marks(spec, palette, inset=12),
     ]
 
-    for idx, ((col_x, col_w), (title, code, sub, artwork, glyph, glyph_fill)) in enumerate(
-        zip(cols, panels)
-    ):
-        clip_id = f"arch-clip-{idx}-{theme}"
-        body_parts.append(f'  <g aria-label="{esc(title)} architectural panel">')
-        body_parts.append(
-            f'    <rect x="{col_x:.1f}" y="20" width="{col_w:.1f}" height="168" rx="0" '
-            f'fill="{palette.bg_plate}" stroke="{palette.rule_subtle}" stroke-width="0.85" />'
-        )
-        body_parts.append(
-            f'    <g transform="translate({col_x:.1f}, 20)" clip-path="url(#{clip_id})">\n'
-            f"{artwork}\n"
-            f"    </g>"
-        )
-        body_parts.append(
-            f'    <rect x="{col_x:.1f}" y="20" width="{col_w:.1f}" height="168" rx="0" '
-            f'fill="none" stroke="{palette.rule_subtle}" stroke-width="0.85" />'
-        )
-        body_parts.append(glyph_by_kind(glyph, col_x + 5.0, 206.0, 6.8, glyph_fill))
-        body_parts.append(
-            f'    <text x="{col_x + 15.0:.1f}" y="210" class="t-mono" font-size="11.5" '
-            f'font-weight="700" letter-spacing="0.5" fill="{palette.ink_primary}">'
-            f"{esc(title)}</text>"
-        )
-        body_parts.append(
-            f'    <text x="{col_x + col_w:.1f}" y="210" text-anchor="end" class="t-mono" '
-            f'font-size="9.5" letter-spacing="0.6" fill="{palette.ink_callout}">'
-            f"{esc(code)}</text>"
-        )
-        body_parts.append(
-            f'    <text x="{col_x:.1f}" y="227" class="t-mono" font-size="10" '
-            f'fill="{palette.ink_muted}">{esc(sub)}</text>'
-        )
-        body_parts.append("  </g>")
+    # --- TOP HEADER STRIP (y=0..38) ---
+    body.append('  <g aria-label="About Plate Header">')
+    body.append(
+        f'    <text x="28" y="25" class="t-mono" font-size="9.5" letter-spacing="0.85" '
+        f'fill="{palette.ink_callout}">FIG. 02 · HOW PDF-TRIAGE-PLUS WORKS</text>'
+    )
+    body.append(
+        f'    <text x="812" y="25" text-anchor="end" class="t-mono" font-size="9.5" '
+        f'letter-spacing="0.75" fill="{palette.ink_muted}">5-STAGE STATIC DISSECTION · AGENTSKILLS.IO</text>'
+    )
+    body.append(
+        f'    <line x1="24" y1="38" x2="816" y2="38" stroke="{palette.rule_subtle}" stroke-width="0.8" />'
+    )
+    body.append("  </g>")
 
-    # Bottom Architectural Status Ruler
-    body_parts.append('  <g aria-label="Architectural Status Ruler">')
-    body_parts.append(
-        f'    <line x1="24" y1="242" x2="816" y2="242" '
-        f'stroke="{palette.rule_subtle}" stroke-width="0.8" />'
+    # Subtle drafting grid in Upper Ribbon Zone only
+    body.append(f'  <g clip-path="url(#about-ribbon-clip-{theme})" aria-hidden="true">')
+    body.append(
+        f'    <rect x="24" y="39" width="792" height="162" fill="url(#about-grid-{theme})" opacity="{grid_op}" />'
     )
-    body_parts.append(
-        f'    <circle class="arch-live-dot" cx="29" cy="259.5" r="2.3" '
-        f'fill="{palette.signal_sage}" />'
+    body.append("  </g>")
+
+    # --- UPPER ZONE (y=44..198): 5-STAGE CHRONOLOGICAL DISSECTION RIBBON ---
+    body.append('  <g aria-label="Five-Stage Chronological PDF Dissection Ribbon">')
+
+    # Main horizontal drafting rail + fine ticks + endcap vertical bars
+    body.append(
+        f'    <line x1="{rail_x0:.1f}" y1="{rail_y:.1f}" x2="{rail_x1:.1f}" y2="{rail_y:.1f}" '
+        f'stroke="{palette.rule_strong}" stroke-width="1.0" />'
     )
-    body_parts.append(
-        f'    <text x="39" y="263" class="t-mono" font-size="9.8" '
-        f'letter-spacing="0.85" fill="{palette.ink_secondary}">'
-        "STANDARD: AGENTSKILLS.IO · ACTIVE: PDF-TRIAGE-PLUS · OPEN SOURCE · MIT LICENSE</text>"
+    body.append(
+        f'    <line x1="{rail_x0:.1f}" y1="{rail_y - 6:.1f}" x2="{rail_x0:.1f}" y2="{rail_y + 6:.1f}" '
+        f'stroke="{palette.line_secondary}" stroke-width="1.0" />'
     )
-    body_parts.append(
-        f'    <text x="816" y="263" text-anchor="end" class="t-mono" font-size="9.5" '
-        f'letter-spacing="0.8" fill="{palette.ink_callout}">FIG. 02</text>'
+    body.append(
+        f'    <line x1="{rail_x1:.1f}" y1="{rail_y - 6:.1f}" x2="{rail_x1:.1f}" y2="{rail_y + 6:.1f}" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.1" />'
     )
-    body_parts.append("  </g>")
+
+    # Subtle ruler ticks + midpoint directional chevrons between stages
+    mid_ticks: list[str] = []
+    for idx in range(4):
+        mid_x = (node_xs[idx] + node_xs[idx + 1]) / 2.0
+        # Directional chevron > on the rail
+        mid_ticks.append(
+            f"M {mid_x - 3.5:.1f} {rail_y - 3.8:.1f} L {mid_x + 1.5:.1f} {rail_y:.1f} "
+            f"L {mid_x - 3.5:.1f} {rail_y + 3.8:.1f}"
+        )
+        # Fine drafting ticks flanking chevron
+        for dx in (-30.0, -18.0, 18.0, 30.0):
+            mid_ticks.append(
+                f"M {mid_x + dx:.1f} {rail_y - 2.4:.1f} L {mid_x + dx:.1f} {rail_y + 2.4:.1f}"
+            )
+    body.append(
+        f'    <path d="{" ".join(mid_ticks)}" fill="none" stroke="{palette.rule_strong}" stroke-width="0.8" />'
+    )
+
+    # Live animated vermilion inspection pulse traveling across the entire rail
+    body.append(
+        f'    <path class="ribbon-pulse" d="M {rail_x0:.1f} {rail_y:.1f} L {rail_x1:.1f} {rail_y:.1f}" '
+        f'fill="none" stroke="{palette.signal_vermilion}" stroke-width="2.1" />'
+    )
+
+    stages = (
+        ("01", "PARSE", "PDF Structure", "/Catalog · /OpenAction", "xref & object tree", False),
+        ("02", "DECOMPRESS", "Object Streams", "FlateDecode unpack", "nested /ObjStm layers", False),
+        ("03", "DEOBFUSCATE", "JS / ActionScript", "semantic decode", "packed string resolve", False),
+        ("04", "DETECT", "Evasion Hooks", "sandbox checks", "prompt firewall", False),
+        ("05", "SCORE", "95/100 Verdict", "IOCs · code snippets", "HITL triage actions", True),
+    )
+
+    for idx, (num, verb, title, detail1, detail2, is_verdict) in enumerate(stages):
+        cx = node_xs[idx]
+        ring_stroke = palette.signal_vermilion if is_verdict else palette.line_primary
+        verb_col = palette.signal_vermilion if is_verdict else palette.ink_primary
+        title_col = palette.signal_vermilion if is_verdict else palette.ink_primary
+
+        body.append(f'    <g aria-label="Stage {num}: {verb} — {title}">')
+        # Upper stage code + verb (above rail, y=68)
+        body.append(
+            f'      <text x="{cx:.1f}" y="68" text-anchor="middle" class="t-mono" '
+            f'font-size="10.2" font-weight="700" letter-spacing="0.55" fill="{verb_col}">'
+            f'<tspan fill="{palette.signal_vermilion if is_verdict else palette.ink_callout}">{num}</tspan>'
+            f"\u00a0{esc(verb)}</text>"
+        )
+        # Thin vertical leader tick from label down to crosshair ring
+        body.append(
+            f'      <line x1="{cx:.1f}" y1="74" x2="{cx:.1f}" y2="{rail_y - 18:.1f}" '
+            f'stroke="{palette.rule_subtle}" stroke-width="0.75" />'
+        )
+        # Crosshair target node centered on the horizontal rail
+        body.append(
+            f'      <circle cx="{cx:.1f}" cy="{rail_y:.1f}" r="13.5" '
+            f'fill="{palette.bg_canvas}" stroke="{ring_stroke}" stroke-width="1.0" />'
+        )
+        # 4 cardinal crosshair arms
+        body.append(
+            f'      <path d="M {cx:.1f} {rail_y - 17.5:.1f} L {cx:.1f} {rail_y - 13.5:.1f} '
+            f'M {cx:.1f} {rail_y + 13.5:.1f} L {cx:.1f} {rail_y + 17.5:.1f} '
+            f'M {cx - 17.5:.1f} {rail_y:.1f} L {cx - 13.5:.1f} {rail_y:.1f} '
+            f'M {cx + 13.5:.1f} {rail_y:.1f} L {cx + 17.5:.1f} {rail_y:.1f}" '
+            f'stroke="{palette.rule_strong}" stroke-width="0.8" />'
+        )
+        # Animated vermilion outer flare ring synced to pulse pass
+        body.append(
+            f'      <circle class="ribbon-ring ribbon-ring-{idx}" cx="{cx:.1f}" cy="{rail_y:.1f}" '
+            f'r="16.2" fill="none" stroke="{palette.signal_vermilion}" stroke-width="1.45" />'
+        )
+        # Bespoke geometric micro-icon inside node
+        body.append(_stage_micro_icon(idx, cx, rail_y, palette.line_primary, palette.signal_vermilion))
+
+        # Lower stage title & technical sublines (below rail)
+        body.append(
+            f'      <text x="{cx:.1f}" y="138" text-anchor="middle" class="t-sans" '
+            f'font-size="11.5" font-weight="600" fill="{title_col}">{esc(title)}</text>'
+        )
+        body.append(
+            f'      <text x="{cx:.1f}" y="155" text-anchor="middle" class="t-mono" '
+            f'font-size="9.5" fill="{palette.ink_secondary}">{esc(detail1)}</text>'
+        )
+        body.append(
+            f'      <text x="{cx:.1f}" y="169" text-anchor="middle" class="t-mono" '
+            f'font-size="9.5" fill="{palette.ink_muted}">{esc(detail2)}</text>'
+        )
+        body.append("    </g>")
+
+    # Ribbon bottom intake/output datum captions
+    body.append(
+        f'    <text x="28" y="191" class="t-mono" font-size="9.5" letter-spacing="0.55" '
+        f'fill="{palette.ink_callout}">INPUT: UNTRUSTED PDF ARTIFACT</text>'
+    )
+    body.append(
+        f'    <text x="812" y="191" text-anchor="end" class="t-mono" font-size="9.5" '
+        f'letter-spacing="0.55" fill="{palette.ink_callout}">OUTPUT: QUANTIFIED TRIAGE VERDICT</text>'
+    )
+    body.append("  </g>")
+
+    # --- HORIZONTAL & VERTICAL HAIRLINE DIVIDERS (NO BOXES!) ---
+    body.append('  <g aria-hidden="true">')
+    body.append(
+        f'    <line x1="24" y1="202" x2="816" y2="202" stroke="{palette.rule_subtle}" stroke-width="0.8" />'
+    )
+    body.append(
+        f'    <line x1="436" y1="212" x2="436" y2="326" stroke="{palette.rule_subtle}" stroke-width="0.75" />'
+    )
+    body.append("  </g>")
+
+    # --- LOWER LEFT COLUMN (x=28..418): HOW AN AGENT SKILL RUNS ---
+    body.append('  <g aria-label="How an Agent Skill Runs on agentskills.io">')
+    body.append(glyph_square(31.5, 220.5, 6.0, palette.signal_vermilion))
+    body.append(
+        f'    <text x="41" y="224" class="t-mono" font-size="10" font-weight="700" '
+        f'letter-spacing="0.7" fill="{palette.ink_primary}">HOW AN AGENT SKILL RUNS</text>'
+    )
+    body.append(
+        f'    <text x="418" y="224" text-anchor="end" class="t-mono" font-size="9.5" '
+        f'letter-spacing="0.55" fill="{palette.signal_slate}">AGENTSKILLS.IO</text>'
+    )
+    body.append(
+        f'    <text x="28" y="244" class="t-sans" font-size="10.8" fill="{palette.ink_secondary}">'
+        "Portable SKILL.md pairs YAML frontmatter with structured</text>"
+    )
+    body.append(
+        f'    <text x="28" y="259" class="t-sans" font-size="10.8" fill="{palette.ink_secondary}">'
+        "defensive playbooks — drop directly into your coding agent.</text>"
+    )
+
+    # Compact unboxed architectural protocol handshake schematic (y=274..322)
+    # Left source spec hairline frame (SKILL.md)
+    body.append(
+        f'    <rect x="28" y="276" width="114" height="44" rx="0" fill="{palette.bg_plate}" '
+        f'stroke="{palette.rule_strong}" stroke-width="0.85" />'
+    )
+    body.append(
+        f'    <rect x="28" y="276" width="2.2" height="44" rx="0" fill="{palette.signal_vermilion}" />'
+    )
+    body.append(
+        f'    <text x="40" y="294" class="t-mono" font-size="10.2" font-weight="700" '
+        f'fill="{palette.ink_primary}">SKILL.md</text>'
+    )
+    body.append(
+        f'    <text x="40" y="310" class="t-mono" font-size="9.5" '
+        f'fill="{palette.ink_muted}">YAML + Playbook</text>'
+    )
+
+    # Protocol handshake bus from x=142 to x=224 splitting to 3 agent rows (y=282, 298, 314)
+    bus_path = "M 142 298 L 210 298 M 210 282 L 210 314 M 210 282 L 226 282 M 210 298 L 226 298 M 210 314 L 226 314"
+    body.append(
+        f'    <path d="{bus_path}" fill="none" stroke="{palette.rule_strong}" stroke-width="0.85" />'
+    )
+    body.append(
+        f'    <path class="handshake-pulse" d="M 142 298 L 226 298" fill="none" '
+        f'stroke="{palette.signal_vermilion}" stroke-width="1.6" />'
+    )
+    body.append(
+        f'    <circle class="handshake-dot" cx="176" cy="298" r="2.7" fill="{palette.signal_sage}" />'
+    )
+    body.append(
+        f'    <text x="176" y="288" text-anchor="middle" class="t-mono" font-size="9.5" '
+        f'fill="{palette.ink_callout}">SPEC</text>'
+    )
+
+    # 3 unboxed typographic agent rows
+    agent_rows = (
+        (282, "Claude Code", "~/.claude/skills"),
+        (298, "Codex", "open standard"),
+        (314, "GitHub Copilot", "portable dir"),
+    )
+    for ay, agent_name, agent_meta in agent_rows:
+        body.append(
+            f'    <circle cx="226" cy="{ay}" r="1.8" fill="{palette.line_primary}" />'
+        )
+        body.append(
+            f'    <text x="235" y="{ay + 3.4:.1f}" class="t-mono" font-size="9.8" font-weight="600" '
+            f'fill="{palette.ink_primary}">{esc(agent_name)}</text>'
+        )
+        body.append(
+            f'    <text x="418" y="{ay + 3.4:.1f}" text-anchor="end" class="t-mono" font-size="9.5" '
+            f'fill="{palette.ink_muted}">{esc(agent_meta)}</text>'
+        )
+    body.append("  </g>")
+
+    # --- LOWER RIGHT COLUMN (x=456..812): OUTPUTS & SECURITY GUARDRAILS ---
+    body.append('  <g aria-label="Outputs and Security Guardrails">')
+    body.append(glyph_circle(459.5, 220.5, 6.0, palette.signal_sage))
+    body.append(
+        f'    <text x="469" y="224" class="t-mono" font-size="10" font-weight="700" '
+        f'letter-spacing="0.7" fill="{palette.ink_primary}">OUTPUTS &amp; SECURITY GUARDRAILS</text>'
+    )
+    body.append(
+        f'    <text x="812" y="224" text-anchor="end" class="t-mono" font-size="9.5" '
+        f'font-weight="700" letter-spacing="0.6" fill="{palette.signal_sage}">HITL</text>'
+    )
+
+    # Sub-block A: Structured Outputs (exact outputs from pdf-triage-plus/SKILL.md)
+    body.append(
+        f'    <text x="456" y="242" class="t-mono" font-size="9.5" letter-spacing="0.7" '
+        f'fill="{palette.ink_callout}">TRIAGE OUTPUTS</text>'
+    )
+    outputs_grid = (
+        (456, 257, "Risk score + reasoning"),
+        (638, 257, "URLs, IPs & domains"),
+        (456, 272, "Suspicious code snippets"),
+        (638, 272, "Recommended actions"),
+    )
+    for ox, oy, otext in outputs_grid:
+        body.append(
+            f'    <rect x="{ox}" y="{oy - 5.4:.1f}" width="3.8" height="3.8" rx="0" '
+            f'fill="{palette.signal_vermilion}" />'
+        )
+        body.append(
+            f'    <text x="{ox + 9}" y="{oy}" class="t-mono" font-size="9.5" '
+            f'fill="{palette.ink_secondary}">{esc(otext)}</text>'
+        )
+
+    # Subtle hairline sub-divider
+    body.append(
+        f'    <line x1="456" y1="282" x2="812" y2="282" stroke="{palette.rule_faint}" stroke-width="0.75" />'
+    )
+
+    # Sub-block B: 3 Core Security Guardrails
+    body.append(
+        f'    <text x="456" y="295" class="t-mono" font-size="9.5" letter-spacing="0.7" '
+        f'fill="{palette.ink_callout}">ENFORCED GUARDRAILS</text>'
+    )
+    controls = (
+        (456, palette.signal_vermilion, "Prompt Isolation", "untrusted input"),
+        (578, palette.signal_sage, "Human Verification", "audit score/IOCs"),
+        (712, palette.signal_slate, "Approval Gates", "HITL actions"),
+    )
+    for gx, gcol, gtitle, gsub in controls:
+        body.append(f'    <circle cx="{gx + 3}" cy="307.5" r="2.3" fill="{gcol}" />')
+        body.append(
+            f'    <text x="{gx + 10}" y="311" class="t-mono" font-size="9.5" font-weight="600" '
+            f'fill="{palette.ink_primary}">{esc(gtitle)}</text>'
+        )
+        body.append(
+            f'    <text x="{gx + 10}" y="324" class="t-mono" font-size="9.5" '
+            f'fill="{palette.ink_muted}">{esc(gsub)}</text>'
+        )
+    body.append("  </g>")
 
     return svg_document(
         spec=spec,
-        title="CyberSec-Skills — Three-Panel Architecture Triptych",
+        title="CyberSec-Skills — How pdf-triage-plus Works (5-Stage Dissection Ribbon & Spec Sheet)",
         desc=(
-            "Three architectural plates detailing PDF-TRIAGE-PLUS structural scanning, "
-            "portable agentskills.io agent harness routing, and prompt-injection, "
-            "verification, and human approval guardrails."
+            "Chronological 5-stage PDF structural dissection workflow (Parse, Decompress, "
+            "Deobfuscate, Detect, Score) paired with an architectural spec sheet detailing "
+            "how portable agentskills.io SKILL.md workflows run across Claude Code, Codex, "
+            "and GitHub Copilot with structured outputs and HITL security guardrails."
         ),
         style_css=style_css,
         defs_body=defs_body,
-        body="\n".join(body_parts),
+        body="\n".join(body),
         reduced_motion_rules=reduced_motion_rules,
     )
 
@@ -1498,7 +1695,8 @@ def render_nav_tile(tile: NavTileSpec, palette: ThemePalette) -> str:
 
 
 # ---------------------------------------------------------------------------
-# FOOTER PLATE (840 x 56, rx="0")
+# PLATE 3: FOOTER (840 x 56, rx="0")
+# ORIGINAL PROTOCOL SHIELD / BRACKET MONOGRAM [◈] — ZERO URAHARA KANJI!
 # ---------------------------------------------------------------------------
 
 
@@ -1506,26 +1704,38 @@ def render_footer(palette: ThemePalette) -> str:
     spec = CanvasSpec(width=840, height=56)
 
     style_css = f"""
-      @keyframes benihime-monogram-pulse {{
-        0%, 100% {{ opacity: 0.72; }}
+      @keyframes protocol-seal-outer {{
+        0%, 100% {{ opacity: 0.68; }}
         50% {{ opacity: 1; }}
       }}
-      .benihime-monogram {{
-        animation: benihime-monogram-pulse {MOTION["pulse"]} {EASE_IN_OUT} infinite;
+      @keyframes protocol-seal-core {{
+        0%, 100% {{ opacity: 0.72; transform: scale(0.92); }}
+        50% {{ opacity: 1; transform: scale(1.08); }}
+      }}
+      .protocol-seal-outer {{
+        animation: protocol-seal-outer {MOTION["pulse"]} {EASE_IN_OUT} infinite;
+      }}
+      .protocol-seal-core {{
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: protocol-seal-core {MOTION["pulse"]} {EASE_IN_OUT} infinite;
       }}
     """.strip()
 
     reduced_motion_rules = """
-        .benihime-monogram {
+        .protocol-seal-outer, .protocol-seal-core {
           opacity: 1 !important;
+          transform: none !important;
         }
     """.strip()
 
     colophon = (
-        "NLX64 RESEARCH LAB\u00a0\u00a0·\u00a0\u00a0"
-        "DEFENSIVE AI AGENT SKILLS\u00a0\u00a0·\u00a0\u00a0MIT"
+        "NLX64\u00a0\u00a0·\u00a0\u00a0CYBERSEC-SKILLS\u00a0\u00a0·\u00a0\u00a0"
+        "AGENTSKILLS.IO OPEN STANDARD\u00a0\u00a0·\u00a0\u00a0MIT"
     )
-    diamond_points = "406.5,13.2 410.3,17.0 406.5,20.8 402.7,17.0"
+
+    outer_diamond = "420.0,10.5 426.5,17.0 420.0,23.5 413.5,17.0"
+    inner_diamond = "420.0,14.2 422.8,17.0 420.0,19.8 417.2,17.0"
 
     body = "\n".join(
         [
@@ -1541,23 +1751,30 @@ def render_footer(palette: ThemePalette) -> str:
             f'    <line x1="792" y1="14.5" x2="792" y2="19.5" '
             f'stroke="{palette.rule_strong}" stroke-width="0.7" />',
             "  </g>",
-            '  <g class="benihime-monogram" aria-label="Benihime Monogram">',
-            f'    <polygon points="{diamond_points}" fill="none" '
-            f'stroke="{palette.signal_vermilion}" stroke-width="0.95" />',
-            f'    <circle cx="406.5" cy="17.0" r="1.2" fill="{palette.signal_vermilion}" />',
-            f'    <text x="415.5" y="20.4" class="t-mono" font-size="10" '
-            f'letter-spacing="1.0" fill="{palette.signal_vermilion}">紅姫</text>',
+            '  <g aria-label="CyberSec-Skills Protocol Shield Monogram">',
+            # Crisp architectural brackets [  ]
+            f'    <path d="M 405.5 11.2 L 400.5 11.2 L 400.5 22.8 L 405.5 22.8 '
+            f'M 434.5 11.2 L 439.5 11.2 L 439.5 22.8 L 434.5 22.8" '
+            f'fill="none" stroke="{palette.line_primary}" stroke-width="0.95" />',
+            # Flanking datum dots
+            f'    <circle cx="408.2" cy="17.0" r="1.0" fill="{palette.signal_sage}" />',
+            f'    <circle cx="431.8" cy="17.0" r="1.0" fill="{palette.signal_sage}" />',
+            # Pulsing geometric protocol shield diamond + vermilion core
+            f'    <polygon class="protocol-seal-outer" points="{outer_diamond}" fill="none" '
+            f'stroke="{palette.signal_sage}" stroke-width="1.05" />',
+            f'    <polygon class="protocol-seal-core" points="{inner_diamond}" '
+            f'fill="{palette.signal_vermilion}" />',
             "  </g>",
-            f'  <text x="420" y="40" text-anchor="middle" class="t-mono" '
-            f'font-size="10" letter-spacing="1.35" '
+            f'  <text x="420" y="40.5" text-anchor="middle" class="t-mono" '
+            f'font-size="9.8" letter-spacing="1.2" '
             f'fill="{palette.ink_muted}">{esc(colophon)}</text>',
         ]
     )
 
     return svg_document(
         spec=spec,
-        title="NLx64 CyberSec-Skills — Verified Plate Footer",
-        desc="Benihime vermilion monogram divider and architectural colophon for NLx64 CyberSec-Skills.",
+        title="NLx64 CyberSec-Skills — Protocol Shield Footer",
+        desc="Original geometric protocol shield bracket monogram and architectural colophon for CyberSec-Skills.",
         style_css=style_css,
         defs_body="",
         body=body,
@@ -1572,7 +1789,7 @@ def build_all() -> list[Path]:
     for theme_name, palette in PALETTES.items():
         outputs: dict[str, str] = {
             f"hero-{theme_name}.svg": render_hero(palette),
-            f"architecture-{theme_name}.svg": render_architecture(palette),
+            f"about-skill-{theme_name}.svg": render_about_skill(palette),
             f"footer-{theme_name}.svg": render_footer(palette),
         }
         for tile in NAV_TILES:

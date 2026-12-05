@@ -2,25 +2,26 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-  <img alt="CyberSec-Skills — Reusable AI Agent Skills for defensive security operations" src="./assets/hero-dark.svg" width="840" height="336" />
+  <img alt="CyberSec-Skills — Exploded isometric X-ray dissection of an AV-bypassing PDF (VT 0/63 to 95/100 structural risk score)" src="./assets/hero-dark.svg" width="840" height="384" />
 </picture><br>
-<a href="#available-skills" title="Browse available defensive AI agent skills"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-catalog-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-catalog-light.svg" /><img alt="Skills Catalog" src="./assets/nav-catalog-dark.svg" width="174" height="30" /></picture></a> <a href="#quick-start" title="Clone and configure skills in Claude Code"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-quickstart-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-quickstart-light.svg" /><img alt="Quick Start" src="./assets/nav-quickstart-dark.svg" width="174" height="30" /></picture></a> <a href="https://nlx64.github.io/blog/agent-skills-defensive-automation/" title="Agent Skills for Defensive Automation"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-blog-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-blog-light.svg" /><img alt="Read Blog Post" src="./assets/nav-blog-dark.svg" width="174" height="30" /></picture></a> <a href="https://agentskills.io" title="Agent Skills open standard specification"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-standard-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-standard-light.svg" /><img alt="AgentSkills.io Standard" src="./assets/nav-standard-dark.svg" width="174" height="30" /></picture></a><br>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-light.svg" />
-  <img alt="CyberSec-Skills three-panel architecture: PDF-TRIAGE-PLUS, Agent Harnesses, and Guardrails" src="./assets/architecture-dark.svg" width="840" height="278" />
-</picture>
+<a href="#available-skills" title="Browse available defensive AI agent skills"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-catalog-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-catalog-light.svg" /><img alt="Skills Catalog" src="./assets/nav-catalog-dark.svg" width="174" height="30" /></picture></a> <a href="#quick-start" title="Clone and configure skills in Claude Code"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-quickstart-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-quickstart-light.svg" /><img alt="Quick Start" src="./assets/nav-quickstart-dark.svg" width="174" height="30" /></picture></a> <a href="https://nlx64.github.io/blog/agent-skills-defensive-automation/" title="Agent Skills for Defensive Automation"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-blog-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-blog-light.svg" /><img alt="Read Blog Post" src="./assets/nav-blog-dark.svg" width="174" height="30" /></picture></a> <a href="https://agentskills.io" title="Agent Skills open standard specification"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-standard-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/nav-standard-light.svg" /><img alt="AgentSkills.io Standard" src="./assets/nav-standard-dark.svg" width="174" height="30" /></picture></a>
 </div>
 
 ---
 
 ## About
 
-**CyberSec-Skills** is an open-source collection of reusable AI Agent Skills engineered to help security analysts automate repetitive triage and focus on investigating real threats and defending systems.
+Signature-based antivirus routinely misses modern document-borne threats: layered `/ObjStm` streams, obfuscated JavaScript payloads, and sandbox-evasion hooks can land **0/63 on VirusTotal** while still carrying critical malicious behavior.
 
-The goal is straightforward: **ship practical, open-standard workflows that actually help defenders** — no fluff, just repeatable operational tooling with explicit security guardrails.
+**CyberSec-Skills** turns repeatable blue-team triage methodologies — starting with [`pdf-triage-plus`](skills/document-analysis/pdf-triage-plus/SKILL.md), which caught **0/63 AV-bypassing PDFs at 95/100 structural risk** — into portable, open-standard AI Agent Skills. Every skill packages deterministic analysis steps and explicit guardrails in a standard `SKILL.md` file following [agentskills.io](https://agentskills.io), so security analysts can run the exact same defensive playbook across **Claude Code**, **Codex**, and **GitHub Copilot** while focusing human judgment on real investigations.
 
-All skills follow the [Agent Skills open standard](https://agentskills.io), making them portable across **Claude Code**, **Codex**, **GitHub Copilot**, and other compatible AI coding agents. Use them, fork them, and adapt them to your defensive workflows.
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/about-skill-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/about-skill-light.svg" />
+  <img alt="How pdf-triage-plus works: 5-stage static PDF dissection ribbon (Parse, Decompress, Deobfuscate, Detect, Score), agentskills.io portability, outputs, and guardrails" src="./assets/about-skill-dark.svg" width="840" height="340" />
+</picture>
+</div>
 
 > **Architecture & Rationale:** Read the full write-up — [Agent Skills for Defensive Automation](https://nlx64.github.io/blog/agent-skills-defensive-automation/)
 
@@ -30,7 +31,7 @@ All skills follow the [Agent Skills open standard](https://agentskills.io), maki
 
 | Skill | Category | Description | Status |
 |-------|----------|-------------|--------|
-| [`pdf-triage-plus`](skills/document-analysis/pdf-triage-plus/SKILL.md) | Document Analysis | Static structural triage for suspicious PDFs — catches evasion techniques AV misses | `IN-DEV` |
+| [`pdf-triage-plus`](skills/document-analysis/pdf-triage-plus/SKILL.md) | Document Analysis | Static structural triage for suspicious PDFs — catches evasion techniques AV misses (`0/63 VT → 95/100 risk`) | `IN-DEV` |
 
 Browse the full catalog index in [skills/README.md](skills/README.md) or start a new skill from [templates/SKILL_TEMPLATE.md](templates/SKILL_TEMPLATE.md). Additional defensive skills are actively being developed and added regularly.
 
@@ -64,7 +65,7 @@ Each skill follows the [Agent Skills standard](https://agentskills.io) using YAM
 ```yaml
 ---
 name: skill-name
-description: Brief description of what the skill does
+description: Brief description of what this skill does
 version: 1.0.0
 author: NLx64
 tags: [security, detection, blue-team]
@@ -122,6 +123,6 @@ Released under the [MIT License](LICENSE) — free to use, modify, and share.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/footer-light.svg" />
-  <img alt="NLx64 Research Lab — Defensive AI Agent Skills — MIT" src="./assets/footer-dark.svg" width="840" height="56" />
+  <img alt="NLx64 CyberSec-Skills — AgentSkills.io Open Standard — MIT" src="./assets/footer-dark.svg" width="840" height="56" />
 </picture>
 </div>

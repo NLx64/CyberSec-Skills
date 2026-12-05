@@ -1,24 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="56" viewBox="0 0 840 56" role="img" aria-label="NLx64 CyberSec-Skills — Verified Plate Footer">
-  <title>NLx64 CyberSec-Skills — Verified Plate Footer</title>
-  <desc>Benihime vermilion monogram divider and architectural colophon for NLx64 CyberSec-Skills.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="56" viewBox="0 0 840 56" role="img" aria-label="NLx64 CyberSec-Skills — Protocol Shield Footer">
+  <title>NLx64 CyberSec-Skills — Protocol Shield Footer</title>
+  <desc>Original geometric protocol shield bracket monogram and architectural colophon for CyberSec-Skills.</desc>
   <style><![CDATA[
 .t-sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
       .t-display { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
       .t-mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
-      @keyframes benihime-monogram-pulse {
-        0%, 100% { opacity: 0.72; }
+      @keyframes protocol-seal-outer {
+        0%, 100% { opacity: 0.68; }
         50% { opacity: 1; }
       }
-      .benihime-monogram {
-        animation: benihime-monogram-pulse 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      @keyframes protocol-seal-core {
+        0%, 100% { opacity: 0.72; transform: scale(0.92); }
+        50% { opacity: 1; transform: scale(1.08); }
+      }
+      .protocol-seal-outer {
+        animation: protocol-seal-outer 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      .protocol-seal-core {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: protocol-seal-core 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
       }
       @media (prefers-reduced-motion: reduce) {
         * {
           animation: none !important;
           transition: none !important;
         }
-        .benihime-monogram {
+        .protocol-seal-outer, .protocol-seal-core {
           opacity: 1 !important;
+          transform: none !important;
         }
       }
   ]]></style>
@@ -41,10 +51,12 @@
     <line x1="48" y1="14.5" x2="48" y2="19.5" stroke="#46423A" stroke-width="0.7" />
     <line x1="792" y1="14.5" x2="792" y2="19.5" stroke="#46423A" stroke-width="0.7" />
   </g>
-  <g class="benihime-monogram" aria-label="Benihime Monogram">
-    <polygon points="406.5,13.2 410.3,17.0 406.5,20.8 402.7,17.0" fill="none" stroke="#C94A38" stroke-width="0.95" />
-    <circle cx="406.5" cy="17.0" r="1.2" fill="#C94A38" />
-    <text x="415.5" y="20.4" class="t-mono" font-size="10" letter-spacing="1.0" fill="#C94A38">紅姫</text>
+  <g aria-label="CyberSec-Skills Protocol Shield Monogram">
+    <path d="M 405.5 11.2 L 400.5 11.2 L 400.5 22.8 L 405.5 22.8 M 434.5 11.2 L 439.5 11.2 L 439.5 22.8 L 434.5 22.8" fill="none" stroke="#E6DFCE" stroke-width="0.95" />
+    <circle cx="408.2" cy="17.0" r="1.0" fill="#6A907A" />
+    <circle cx="431.8" cy="17.0" r="1.0" fill="#6A907A" />
+    <polygon class="protocol-seal-outer" points="420.0,10.5 426.5,17.0 420.0,23.5 413.5,17.0" fill="none" stroke="#6A907A" stroke-width="1.05" />
+    <polygon class="protocol-seal-core" points="420.0,14.2 422.8,17.0 420.0,19.8 417.2,17.0" fill="#C94A38" />
   </g>
-  <text x="420" y="40" text-anchor="middle" class="t-mono" font-size="10" letter-spacing="1.35" fill="#7A7468">NLX64 RESEARCH LAB  ·  DEFENSIVE AI AGENT SKILLS  ·  MIT</text>
+  <text x="420" y="40.5" text-anchor="middle" class="t-mono" font-size="9.8" letter-spacing="1.2" fill="#7A7468">NLX64  ·  CYBERSEC-SKILLS  ·  AGENTSKILLS.IO OPEN STANDARD  ·  MIT</text>
 </svg>

@@ -31,8 +31,8 @@ MIN_INFINITE_DURATION_SECONDS = 6.0
 MIN_FONT_SIZE = 9.5
 
 EXPECTED_SPECS: dict[str, tuple[int, int]] = {
-    "hero": (840, 336),
-    "architecture": (840, 278),
+    "hero": (840, 384),
+    "about-skill": (840, 340),
     "footer": (840, 56),
     "nav-catalog": (174, 30),
     "nav-quickstart": (174, 30),
@@ -266,6 +266,8 @@ def _check_single_svg(mod: str, theme: str) -> list[str]:
             violations.append(f"{rel}: banned inline event handler pattern detected")
     if "javascript:" in content.lower():
         violations.append(f"{rel}: banned 'javascript:' URI detected")
+    if "紅姫" in content:
+        violations.append(f"{rel}: Urahara profile kanji '紅姫' must not appear in CyberSec-Skills")
 
     sanitized_ns = ALLOWED_XMLNS_RE.sub("", content)
     if URL_SCHEME_RE.search(sanitized_ns):

@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" role="img" aria-label="CyberSec-Skills — How pdf-triage-plus Works (5-Stage Dissection Ribbon &amp; Spec Sheet)">
+  <title>CyberSec-Skills — How pdf-triage-plus Works (5-Stage Dissection Ribbon &amp; Spec Sheet)</title>
+  <desc>Chronological 5-stage PDF structural dissection workflow (Parse, Decompress, Deobfuscate, Detect, Score) paired with an architectural spec sheet detailing how portable agentskills.io SKILL.md workflows run across Claude Code, Codex, and GitHub Copilot with structured outputs and HITL security guardrails.</desc>
+  <style><![CDATA[
+.t-sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .t-display { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+      .t-mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
+      @keyframes ribbon-pulse-travel {
+        0% { stroke-dashoffset: 780; opacity: 0.25; }
+        6% { opacity: 1; }
+        86% { stroke-dashoffset: -40; opacity: 1; }
+        96%, 100% { stroke-dashoffset: -80; opacity: 0; }
+      }
+      @keyframes ribbon-ring-0 {
+        0%, 6%, 24%, 100% { opacity: 0.18; transform: scale(1.0); }
+        11%, 17% { opacity: 1; transform: scale(1.08); }
+      }
+      @keyframes ribbon-ring-1 {
+        0%, 22%, 41%, 100% { opacity: 0.18; transform: scale(1.0); }
+        28%, 34% { opacity: 1; transform: scale(1.08); }
+      }
+      @keyframes ribbon-ring-2 {
+        0%, 39%, 58%, 100% { opacity: 0.18; transform: scale(1.0); }
+        45%, 51% { opacity: 1; transform: scale(1.08); }
+      }
+      @keyframes ribbon-ring-3 {
+        0%, 56%, 75%, 100% { opacity: 0.18; transform: scale(1.0); }
+        62%, 68% { opacity: 1; transform: scale(1.08); }
+      }
+      @keyframes ribbon-ring-4 {
+        0%, 73%, 96%, 100% { opacity: 0.35; transform: scale(1.0); }
+        79%, 89% { opacity: 1; transform: scale(1.10); }
+      }
+      @keyframes handshake-bus-flow {
+        0% { stroke-dashoffset: 96; opacity: 0.35; }
+        45% { stroke-dashoffset: 0; opacity: 1; }
+        85% { stroke-dashoffset: -72; opacity: 0.55; }
+        100% { stroke-dashoffset: -96; opacity: 0.35; }
+      }
+      @keyframes handshake-dot-pulse {
+        0%, 100% { opacity: 0.55; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.18); }
+      }
+      .ribbon-pulse {
+        stroke-dasharray: 46 740;
+        animation: ribbon-pulse-travel 9.0s linear infinite;
+      }
+      .ribbon-ring {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .ribbon-ring-0 { animation: ribbon-ring-0 9.0s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+      .ribbon-ring-1 { animation: ribbon-ring-1 9.0s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+      .ribbon-ring-2 { animation: ribbon-ring-2 9.0s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+      .ribbon-ring-3 { animation: ribbon-ring-3 9.0s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+      .ribbon-ring-4 { animation: ribbon-ring-4 9.0s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+      .handshake-pulse {
+        stroke-dasharray: 18 78;
+        animation: handshake-bus-flow 9.0s linear infinite;
+      }
+      .handshake-dot {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: handshake-dot-pulse 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+        .ribbon-ring, .handshake-dot {
+          transform: none !important;
+          opacity: 0.9 !important;
+        }
+        .ribbon-pulse, .handshake-pulse {
+          stroke-dasharray: none !important;
+          stroke-dashoffset: 0 !important;
+          opacity: 0.35 !important;
+        }
+      }
+  ]]></style>
+  <defs>
+    <pattern id="about-grid-dark" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#23211D" stroke-width="0.6" />
+    </pattern>
+    <clipPath id="about-ribbon-clip-dark">
+      <rect x="24" y="39" width="792" height="162" />
+    </clipPath>
+  </defs>
+  <rect x="0" y="0" width="840" height="340" rx="0" fill="#151412" />
+  <rect x="0.5" y="0.5" width="839" height="339" rx="0" fill="none" stroke="#23211D" stroke-width="1" />
+  <g aria-hidden="true">
+    <circle cx="12" cy="12" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 7.0 12 L 17.0 12 M 12 7.0 L 12 17.0" stroke="#46423A" stroke-width="0.7" />
+    <circle cx="828" cy="12" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 823.0 12 L 833.0 12 M 828 7.0 L 828 17.0" stroke="#46423A" stroke-width="0.7" />
+    <circle cx="12" cy="328" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 7.0 328 L 17.0 328 M 12 323.0 L 12 333.0" stroke="#46423A" stroke-width="0.7" />
+    <circle cx="828" cy="328" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 823.0 328 L 833.0 328 M 828 323.0 L 828 333.0" stroke="#46423A" stroke-width="0.7" />
+  </g>
+  <g aria-label="About Plate Header">
+    <text x="28" y="25" class="t-mono" font-size="9.5" letter-spacing="0.85" fill="#6E695E">FIG. 02 · HOW PDF-TRIAGE-PLUS WORKS</text>
+    <text x="812" y="25" text-anchor="end" class="t-mono" font-size="9.5" letter-spacing="0.75" fill="#7A7468">5-STAGE STATIC DISSECTION · AGENTSKILLS.IO</text>
+    <line x1="24" y1="38" x2="816" y2="38" stroke="#2E2B26" stroke-width="0.8" />
+  </g>
+  <g clip-path="url(#about-ribbon-clip-dark)" aria-hidden="true">
+    <rect x="24" y="39" width="792" height="162" fill="url(#about-grid-dark)" opacity="0.28" />
+  </g>
+  <g aria-label="Five-Stage Chronological PDF Dissection Ribbon">
+    <line x1="44.0" y1="104.0" x2="796.0" y2="104.0" stroke="#46423A" stroke-width="1.0" />
+    <line x1="44.0" y1="98.0" x2="44.0" y2="110.0" stroke="#6A655B" stroke-width="1.0" />
+    <line x1="796.0" y1="98.0" x2="796.0" y2="110.0" stroke="#C94A38" stroke-width="1.1" />
+    <path d="M 179.5 100.2 L 184.5 104.0 L 179.5 107.8 M 153.0 101.6 L 153.0 106.4 M 165.0 101.6 L 165.0 106.4 M 201.0 101.6 L 201.0 106.4 M 213.0 101.6 L 213.0 106.4 M 337.5 100.2 L 342.5 104.0 L 337.5 107.8 M 311.0 101.6 L 311.0 106.4 M 323.0 101.6 L 323.0 106.4 M 359.0 101.6 L 359.0 106.4 M 371.0 101.6 L 371.0 106.4 M 495.5 100.2 L 500.5 104.0 L 495.5 107.8 M 469.0 101.6 L 469.0 106.4 M 481.0 101.6 L 481.0 106.4 M 517.0 101.6 L 517.0 106.4 M 529.0 101.6 L 529.0 106.4 M 653.5 100.2 L 658.5 104.0 L 653.5 107.8 M 627.0 101.6 L 627.0 106.4 M 639.0 101.6 L 639.0 106.4 M 675.0 101.6 L 675.0 106.4 M 687.0 101.6 L 687.0 106.4" fill="none" stroke="#46423A" stroke-width="0.8" />
+    <path class="ribbon-pulse" d="M 44.0 104.0 L 796.0 104.0" fill="none" stroke="#C94A38" stroke-width="2.1" />
+    <g aria-label="Stage 01: PARSE — PDF Structure">
+      <text x="104.0" y="68" text-anchor="middle" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.55" fill="#ECE6D6"><tspan fill="#6E695E">01</tspan> PARSE</text>
+      <line x1="104.0" y1="74" x2="104.0" y2="86.0" stroke="#2E2B26" stroke-width="0.75" />
+      <circle cx="104.0" cy="104.0" r="13.5" fill="#151412" stroke="#E6DFCE" stroke-width="1.0" />
+      <path d="M 104.0 86.5 L 104.0 90.5 M 104.0 117.5 L 104.0 121.5 M 86.5 104.0 L 90.5 104.0 M 117.5 104.0 L 121.5 104.0" stroke="#46423A" stroke-width="0.8" />
+      <circle class="ribbon-ring ribbon-ring-0" cx="104.0" cy="104.0" r="16.2" fill="none" stroke="#C94A38" stroke-width="1.45" />
+      <path d="M 100.0 99.5 L 100.0 108.5 M 100.0 102.0 L 108.0 102.0 M 100.0 106.5 L 106.5 106.5" fill="none" stroke="#E6DFCE" stroke-width="1.1" />
+      <text x="104.0" y="138" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#ECE6D6">PDF Structure</text>
+      <text x="104.0" y="155" text-anchor="middle" class="t-mono" font-size="9.5" fill="#B8B0A0">/Catalog · /OpenAction</text>
+      <text x="104.0" y="169" text-anchor="middle" class="t-mono" font-size="9.5" fill="#7A7468">xref &amp; object tree</text>
+    </g>
+    <g aria-label="Stage 02: DECOMPRESS — Object Streams">
+      <text x="262.0" y="68" text-anchor="middle" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.55" fill="#ECE6D6"><tspan fill="#6E695E">02</tspan> DECOMPRESS</text>
+      <line x1="262.0" y1="74" x2="262.0" y2="86.0" stroke="#2E2B26" stroke-width="0.75" />
+      <circle cx="262.0" cy="104.0" r="13.5" fill="#151412" stroke="#E6DFCE" stroke-width="1.0" />
+      <path d="M 262.0 86.5 L 262.0 90.5 M 262.0 117.5 L 262.0 121.5 M 244.5 104.0 L 248.5 104.0 M 275.5 104.0 L 279.5 104.0" stroke="#46423A" stroke-width="0.8" />
+      <circle class="ribbon-ring ribbon-ring-1" cx="262.0" cy="104.0" r="16.2" fill="none" stroke="#C94A38" stroke-width="1.45" />
+      <path d="M 257.0 102.8 L 262.0 99.2 L 267.0 102.8 M 257.0 105.8 L 262.0 109.2 L 267.0 105.8" fill="none" stroke="#E6DFCE" stroke-width="1.1" />
+      <text x="262.0" y="138" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#ECE6D6">Object Streams</text>
+      <text x="262.0" y="155" text-anchor="middle" class="t-mono" font-size="9.5" fill="#B8B0A0">FlateDecode unpack</text>
+      <text x="262.0" y="169" text-anchor="middle" class="t-mono" font-size="9.5" fill="#7A7468">nested /ObjStm layers</text>
+    </g>
+    <g aria-label="Stage 03: DEOBFUSCATE — JS / ActionScript">
+      <text x="420.0" y="68" text-anchor="middle" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.55" fill="#ECE6D6"><tspan fill="#6E695E">03</tspan> DEOBFUSCATE</text>
+      <line x1="420.0" y1="74" x2="420.0" y2="86.0" stroke="#2E2B26" stroke-width="0.75" />
+      <circle cx="420.0" cy="104.0" r="13.5" fill="#151412" stroke="#E6DFCE" stroke-width="1.0" />
+      <path d="M 420.0 86.5 L 420.0 90.5 M 420.0 117.5 L 420.0 121.5 M 402.5 104.0 L 406.5 104.0 M 433.5 104.0 L 437.5 104.0" stroke="#46423A" stroke-width="0.8" />
+      <circle class="ribbon-ring ribbon-ring-2" cx="420.0" cy="104.0" r="16.2" fill="none" stroke="#C94A38" stroke-width="1.45" />
+      <path d="M 416.5 100.5 L 413.5 104.0 L 416.5 107.5 M 423.5 100.5 L 426.5 104.0 L 423.5 107.5 M 421.2 99.8 L 418.8 108.2" fill="none" stroke="#E6DFCE" stroke-width="1.05" />
+      <text x="420.0" y="138" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#ECE6D6">JS / ActionScript</text>
+      <text x="420.0" y="155" text-anchor="middle" class="t-mono" font-size="9.5" fill="#B8B0A0">semantic decode</text>
+      <text x="420.0" y="169" text-anchor="middle" class="t-mono" font-size="9.5" fill="#7A7468">packed string resolve</text>
+    </g>
+    <g aria-label="Stage 04: DETECT — Evasion Hooks">
+      <text x="578.0" y="68" text-anchor="middle" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.55" fill="#ECE6D6"><tspan fill="#6E695E">04</tspan> DETECT</text>
+      <line x1="578.0" y1="74" x2="578.0" y2="86.0" stroke="#2E2B26" stroke-width="0.75" />
+      <circle cx="578.0" cy="104.0" r="13.5" fill="#151412" stroke="#E6DFCE" stroke-width="1.0" />
+      <path d="M 578.0 86.5 L 578.0 90.5 M 578.0 117.5 L 578.0 121.5 M 560.5 104.0 L 564.5 104.0 M 591.5 104.0 L 595.5 104.0" stroke="#46423A" stroke-width="0.8" />
+      <circle class="ribbon-ring ribbon-ring-3" cx="578.0" cy="104.0" r="16.2" fill="none" stroke="#C94A38" stroke-width="1.45" />
+      <polygon points="578.0,98.8 583.2,104.0 578.0,109.2 572.8,104.0" fill="none" stroke="#E6DFCE" stroke-width="1.05" />
+      <circle cx="578.0" cy="104.0" r="1.8" fill="#C94A38" />
+      <text x="578.0" y="138" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#ECE6D6">Evasion Hooks</text>
+      <text x="578.0" y="155" text-anchor="middle" class="t-mono" font-size="9.5" fill="#B8B0A0">sandbox checks</text>
+      <text x="578.0" y="169" text-anchor="middle" class="t-mono" font-size="9.5" fill="#7A7468">prompt firewall</text>
+    </g>
+    <g aria-label="Stage 05: SCORE — 95/100 Verdict">
+      <text x="736.0" y="68" text-anchor="middle" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.55" fill="#C94A38"><tspan fill="#C94A38">05</tspan> SCORE</text>
+      <line x1="736.0" y1="74" x2="736.0" y2="86.0" stroke="#2E2B26" stroke-width="0.75" />
+      <circle cx="736.0" cy="104.0" r="13.5" fill="#151412" stroke="#C94A38" stroke-width="1.0" />
+      <path d="M 736.0 86.5 L 736.0 90.5 M 736.0 117.5 L 736.0 121.5 M 718.5 104.0 L 722.5 104.0 M 749.5 104.0 L 753.5 104.0" stroke="#46423A" stroke-width="0.8" />
+      <circle class="ribbon-ring ribbon-ring-4" cx="736.0" cy="104.0" r="16.2" fill="none" stroke="#C94A38" stroke-width="1.45" />
+      <rect x="731.8" y="99.8" width="8.4" height="8.4" rx="0" fill="none" stroke="#C94A38" stroke-width="1.15" />
+      <circle cx="736.0" cy="104.0" r="2.2" fill="#C94A38" />
+      <text x="736.0" y="138" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#C94A38">95/100 Verdict</text>
+      <text x="736.0" y="155" text-anchor="middle" class="t-mono" font-size="9.5" fill="#B8B0A0">IOCs · code snippets</text>
+      <text x="736.0" y="169" text-anchor="middle" class="t-mono" font-size="9.5" fill="#7A7468">HITL triage actions</text>
+    </g>
+    <text x="28" y="191" class="t-mono" font-size="9.5" letter-spacing="0.55" fill="#6E695E">INPUT: UNTRUSTED PDF ARTIFACT</text>
+    <text x="812" y="191" text-anchor="end" class="t-mono" font-size="9.5" letter-spacing="0.55" fill="#6E695E">OUTPUT: QUANTIFIED TRIAGE VERDICT</text>
+  </g>
+  <g aria-hidden="true">
+    <line x1="24" y1="202" x2="816" y2="202" stroke="#2E2B26" stroke-width="0.8" />
+    <line x1="436" y1="212" x2="436" y2="326" stroke="#2E2B26" stroke-width="0.75" />
+  </g>
+  <g aria-label="How an Agent Skill Runs on agentskills.io">
+    <rect x="28.5" y="217.5" width="6.0" height="6.0" rx="0" fill="#C94A38" />
+    <text x="41" y="224" class="t-mono" font-size="10" font-weight="700" letter-spacing="0.7" fill="#ECE6D6">HOW AN AGENT SKILL RUNS</text>
+    <text x="418" y="224" text-anchor="end" class="t-mono" font-size="9.5" letter-spacing="0.55" fill="#5A7EA6">AGENTSKILLS.IO</text>
+    <text x="28" y="244" class="t-sans" font-size="10.8" fill="#B8B0A0">Portable SKILL.md pairs YAML frontmatter with structured</text>
+    <text x="28" y="259" class="t-sans" font-size="10.8" fill="#B8B0A0">defensive playbooks — drop directly into your coding agent.</text>
+    <rect x="28" y="276" width="114" height="44" rx="0" fill="#191815" stroke="#46423A" stroke-width="0.85" />
+    <rect x="28" y="276" width="2.2" height="44" rx="0" fill="#C94A38" />
+    <text x="40" y="294" class="t-mono" font-size="10.2" font-weight="700" fill="#ECE6D6">SKILL.md</text>
+    <text x="40" y="310" class="t-mono" font-size="9.5" fill="#7A7468">YAML + Playbook</text>
+    <path d="M 142 298 L 210 298 M 210 282 L 210 314 M 210 282 L 226 282 M 210 298 L 226 298 M 210 314 L 226 314" fill="none" stroke="#46423A" stroke-width="0.85" />
+    <path class="handshake-pulse" d="M 142 298 L 226 298" fill="none" stroke="#C94A38" stroke-width="1.6" />
+    <circle class="handshake-dot" cx="176" cy="298" r="2.7" fill="#6A907A" />
+    <text x="176" y="288" text-anchor="middle" class="t-mono" font-size="9.5" fill="#6E695E">SPEC</text>
+    <circle cx="226" cy="282" r="1.8" fill="#E6DFCE" />
+    <text x="235" y="285.4" class="t-mono" font-size="9.8" font-weight="600" fill="#ECE6D6">Claude Code</text>
+    <text x="418" y="285.4" text-anchor="end" class="t-mono" font-size="9.5" fill="#7A7468">~/.claude/skills</text>
+    <circle cx="226" cy="298" r="1.8" fill="#E6DFCE" />
+    <text x="235" y="301.4" class="t-mono" font-size="9.8" font-weight="600" fill="#ECE6D6">Codex</text>
+    <text x="418" y="301.4" text-anchor="end" class="t-mono" font-size="9.5" fill="#7A7468">open standard</text>
+    <circle cx="226" cy="314" r="1.8" fill="#E6DFCE" />
+    <text x="235" y="317.4" class="t-mono" font-size="9.8" font-weight="600" fill="#ECE6D6">GitHub Copilot</text>
+    <text x="418" y="317.4" text-anchor="end" class="t-mono" font-size="9.5" fill="#7A7468">portable dir</text>
+  </g>
+  <g aria-label="Outputs and Security Guardrails">
+    <circle cx="459.5" cy="220.5" r="3.0" fill="#6A907A" />
+    <text x="469" y="224" class="t-mono" font-size="10" font-weight="700" letter-spacing="0.7" fill="#ECE6D6">OUTPUTS &amp; SECURITY GUARDRAILS</text>
+    <text x="812" y="224" text-anchor="end" class="t-mono" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#6A907A">HITL</text>
+    <text x="456" y="242" class="t-mono" font-size="9.5" letter-spacing="0.7" fill="#6E695E">TRIAGE OUTPUTS</text>
+    <rect x="456" y="251.6" width="3.8" height="3.8" rx="0" fill="#C94A38" />
+    <text x="465" y="257" class="t-mono" font-size="9.5" fill="#B8B0A0">Risk score + reasoning</text>
+    <rect x="638" y="251.6" width="3.8" height="3.8" rx="0" fill="#C94A38" />
+    <text x="647" y="257" class="t-mono" font-size="9.5" fill="#B8B0A0">URLs, IPs &amp; domains</text>
+    <rect x="456" y="266.6" width="3.8" height="3.8" rx="0" fill="#C94A38" />
+    <text x="465" y="272" class="t-mono" font-size="9.5" fill="#B8B0A0">Suspicious code snippets</text>
+    <rect x="638" y="266.6" width="3.8" height="3.8" rx="0" fill="#C94A38" />
+    <text x="647" y="272" class="t-mono" font-size="9.5" fill="#B8B0A0">Recommended actions</text>
+    <line x1="456" y1="282" x2="812" y2="282" stroke="#23211D" stroke-width="0.75" />
+    <text x="456" y="295" class="t-mono" font-size="9.5" letter-spacing="0.7" fill="#6E695E">ENFORCED GUARDRAILS</text>
+    <circle cx="459" cy="307.5" r="2.3" fill="#C94A38" />
+    <text x="466" y="311" class="t-mono" font-size="9.5" font-weight="600" fill="#ECE6D6">Prompt Isolation</text>
+    <text x="466" y="324" class="t-mono" font-size="9.5" fill="#7A7468">untrusted input</text>
+    <circle cx="581" cy="307.5" r="2.3" fill="#6A907A" />
+    <text x="588" y="311" class="t-mono" font-size="9.5" font-weight="600" fill="#ECE6D6">Human Verification</text>
+    <text x="588" y="324" class="t-mono" font-size="9.5" fill="#7A7468">audit score/IOCs</text>
+    <circle cx="715" cy="307.5" r="2.3" fill="#5A7EA6" />
+    <text x="722" y="311" class="t-mono" font-size="9.5" font-weight="600" fill="#ECE6D6">Approval Gates</text>
+    <text x="722" y="324" class="t-mono" font-size="9.5" fill="#7A7468">HITL actions</text>
+  </g>
+</svg>
