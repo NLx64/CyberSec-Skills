@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="278" viewBox="0 0 840 278" role="img" aria-label="CyberSec-Skills — Three-Panel Architecture Triptych">
+  <title>CyberSec-Skills — Three-Panel Architecture Triptych</title>
+  <desc>Three architectural plates detailing PDF-TRIAGE-PLUS structural scanning, portable agentskills.io agent harness routing, and prompt-injection, verification, and human approval guardrails.</desc>
+  <style><![CDATA[
+.t-sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .t-display { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+      .t-mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
+      @keyframes archDashFlow {
+        from { stroke-dashoffset: 100; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes archPdfSweep {
+        0% { transform: translateY(-10px); opacity: 0; }
+        10% { opacity: 0.95; }
+        52% { transform: translateY(96px); opacity: 0.95; }
+        62% { transform: translateY(96px); opacity: 0.95; }
+        90% { transform: translateY(156px); opacity: 0.72; }
+        100% { transform: translateY(172px); opacity: 0; }
+      }
+      @keyframes archLockRing {
+        0% { opacity: 0.85; transform: scale(0.78); }
+        65% { opacity: 0.16; transform: scale(1.38); }
+        100% { opacity: 0.85; transform: scale(0.78); }
+      }
+      @keyframes archLockBrackets {
+        0%, 100% { opacity: 0.65; transform: scale(1.1); }
+        50% { opacity: 1; transform: scale(0.94); }
+      }
+      @keyframes archOrbit {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes archArcPulse {
+        0%, 100% { opacity: 0.45; transform: scale(0.96); }
+        50% { opacity: 1; transform: scale(1.04); }
+      }
+      @keyframes archSoftPulse {
+        0%, 100% { opacity: 0.42; }
+        50% { opacity: 1; }
+      }
+      .arch-trace-fast {
+        animation: archDashFlow 6.5s linear infinite;
+      }
+      .arch-trace-mid {
+        animation: archDashFlow 8.0s linear infinite;
+      }
+      .arch-trace-slow {
+        animation: archDashFlow 10.5s linear infinite;
+      }
+      .arch-pdf-sweep {
+        transform-box: fill-box;
+        transform-origin: center top;
+        animation: archPdfSweep 9.0s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      .arch-lock-ring {
+        transform-box: fill-box;
+        transform-origin: center center;
+        animation: archLockRing 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      .arch-lock-brackets {
+        transform-box: fill-box;
+        transform-origin: center center;
+        animation: archLockBrackets 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      .arch-orbit-ring {
+        transform-box: fill-box;
+        transform-origin: center center;
+        animation: archOrbit 22.0s linear infinite;
+      }
+      .arch-guard-sage {
+        transform-box: fill-box;
+        transform-origin: center center;
+        animation: archArcPulse 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      .arch-guard-verm {
+        transform-box: fill-box;
+        transform-origin: center center;
+        animation: archArcPulse 8.0s cubic-bezier(0.45, 0, 0.55, 1) -3.2s infinite;
+      }
+      .arch-live-dot {
+        animation: archSoftPulse 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+        .arch-trace {
+          stroke-dasharray: none !important;
+          stroke-dashoffset: 0 !important;
+          opacity: 0.85 !important;
+        }
+        .arch-pdf-sweep {
+          transform: translateY(96px) !important;
+          opacity: 0.45 !important;
+        }
+        .arch-lock-ring,
+        .arch-lock-brackets,
+        .arch-orbit-ring,
+        .arch-guard-sage,
+        .arch-guard-verm {
+          opacity: 0.85 !important;
+          transform: none !important;
+        }
+        .arch-live-dot {
+          opacity: 1 !important;
+        }
+      }
+  ]]></style>
+  <defs>
+    <linearGradient id="arch-sweep-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C94A38" stop-opacity="0" />
+      <stop offset="100%" stop-color="#C94A38" stop-opacity="0.24" />
+    </linearGradient>
+    <pattern id="arch-hatch-dark" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="4" stroke="#CFC8B8" stroke-width="0.65" opacity="0.55" />
+    </pattern>
+    <clipPath id="arch-clip-0-dark">
+      <rect x="0" y="0" width="252" height="168" />
+    </clipPath>
+    <clipPath id="arch-clip-1-dark">
+      <rect x="0" y="0" width="252" height="168" />
+    </clipPath>
+    <clipPath id="arch-clip-2-dark">
+      <rect x="0" y="0" width="252" height="168" />
+    </clipPath>
+  </defs>
+  <rect x="0" y="0" width="840" height="278" rx="0" fill="#151412" />
+  <rect x="0.5" y="0.5" width="839" height="277" rx="0" fill="none" stroke="#23211D" stroke-width="1" />
+  <g aria-hidden="true">
+    <circle cx="12" cy="12" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 7.0 12 L 17.0 12 M 12 7.0 L 12 17.0" stroke="#46423A" stroke-width="0.7" />
+    <circle cx="828" cy="12" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 823.0 12 L 833.0 12 M 828 7.0 L 828 17.0" stroke="#46423A" stroke-width="0.7" />
+    <circle cx="12" cy="266" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 7.0 266 L 17.0 266 M 12 261.0 L 12 271.0" stroke="#46423A" stroke-width="0.7" />
+    <circle cx="828" cy="266" r="2.6" fill="none" stroke="#46423A" stroke-width="0.7" />
+    <path d="M 823.0 266 L 833.0 266 M 828 261.0 L 828 271.0" stroke="#46423A" stroke-width="0.7" />
+  </g>
+  <g aria-label="PDF-TRIAGE-PLUS architectural panel">
+    <rect x="24.0" y="20" width="252.0" height="168" rx="0" fill="#191815" stroke="#2E2B26" stroke-width="0.85" />
+    <g transform="translate(24.0, 20)" clip-path="url(#arch-clip-0-dark)">
+      <line x1="28" y1="0" x2="28" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="56" y1="0" x2="56" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="84" y1="0" x2="84" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="112" y1="0" x2="112" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="140" y1="0" x2="140" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="168" y1="0" x2="168" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="196" y1="0" x2="196" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="224" y1="0" x2="224" y2="168" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="0" y1="28" x2="252" y2="28" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="0" y1="56" x2="252" y2="56" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="0" y1="84" x2="252" y2="84" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="0" y1="112" x2="252" y2="112" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <line x1="0" y1="140" x2="252" y2="140" stroke="#34312B" stroke-width="0.45" opacity="0.55" />
+      <rect x="16" y="16.0" width="128" height="20" rx="0" fill="#191815" stroke="#6A655B" stroke-width="0.75" />
+      <rect x="16" y="16.0" width="3" height="20" rx="0" fill="#46423A" />
+      <text x="26" y="29.4" class="t-mono" font-size="9.5" font-weight="500" fill="#B8B0A0">OBJ 1</text>
+      <rect x="74" y="22.5" width="24" height="6.5" rx="0" fill="url(#arch-hatch-dark)" stroke="#6A655B" stroke-width="0.5" />
+      <text x="138" y="29.4" text-anchor="end" class="t-mono" font-size="9.5" font-weight="400" fill="#6E695E">HDR</text>
+      <rect x="16" y="44.0" width="128" height="20" rx="0" fill="#191815" stroke="#6A655B" stroke-width="0.75" />
+      <rect x="16" y="44.0" width="3" height="20" rx="0" fill="#46423A" />
+      <text x="26" y="57.4" class="t-mono" font-size="9.5" font-weight="500" fill="#B8B0A0">OBJ 2</text>
+      <rect x="74" y="50.5" width="24" height="6.5" rx="0" fill="url(#arch-hatch-dark)" stroke="#6A655B" stroke-width="0.5" />
+      <text x="138" y="57.4" text-anchor="end" class="t-mono" font-size="9.5" font-weight="400" fill="#6E695E">STM</text>
+      <rect x="16" y="72.0" width="128" height="20" rx="0" fill="#151412" stroke="#C94A38" stroke-width="1.0" />
+      <rect x="16" y="72.0" width="3" height="20" rx="0" fill="#C94A38" />
+      <text x="26" y="85.4" class="t-mono" font-size="9.5" font-weight="700" fill="#ECE6D6">OBJ 3</text>
+      <rect x="74" y="78.5" width="34" height="6.5" rx="0" fill="url(#arch-hatch-dark)" stroke="#C94A38" stroke-width="0.5" />
+      <text x="138" y="85.4" text-anchor="end" class="t-mono" font-size="9.5" font-weight="700" fill="#C94A38">/JS</text>
+      <rect x="16" y="100.0" width="128" height="20" rx="0" fill="#151412" stroke="#C94A38" stroke-width="1.0" />
+      <rect x="16" y="100.0" width="3" height="20" rx="0" fill="#C94A38" />
+      <text x="26" y="113.4" class="t-mono" font-size="9.5" font-weight="700" fill="#ECE6D6">OBJ 4</text>
+      <rect x="74" y="106.5" width="34" height="6.5" rx="0" fill="url(#arch-hatch-dark)" stroke="#C94A38" stroke-width="0.5" />
+      <text x="138" y="113.4" text-anchor="end" class="t-mono" font-size="9.5" font-weight="700" fill="#C94A38">/AA</text>
+      <rect x="16" y="128.0" width="128" height="20" rx="0" fill="#191815" stroke="#6A655B" stroke-width="0.75" />
+      <rect x="16" y="128.0" width="3" height="20" rx="0" fill="#46423A" />
+      <text x="26" y="141.4" class="t-mono" font-size="9.5" font-weight="500" fill="#B8B0A0">OBJ N</text>
+      <rect x="74" y="134.5" width="24" height="6.5" rx="0" fill="url(#arch-hatch-dark)" stroke="#6A655B" stroke-width="0.5" />
+      <text x="138" y="141.4" text-anchor="end" class="t-mono" font-size="9.5" font-weight="400" fill="#6E695E">EOF</text>
+      <path d="M 144 82 L 166 82 L 180 92 L 198.0 92.0" fill="none" stroke="#8F3528" stroke-width="0.9" />
+      <path class="arch-trace arch-trace-fast" d="M 144 82 L 166 82 L 180 92 L 198.0 92.0" pathLength="100" fill="none" stroke="#C94A38" stroke-width="1.75" stroke-dasharray="22 78" />
+      <path d="M 144 110 L 166 110 L 180 92" fill="none" stroke="#8F3528" stroke-width="0.85" stroke-dasharray="2.5 2.5" />
+      <g class="arch-pdf-sweep">
+        <rect x="14" y="-26" width="132" height="26" fill="url(#arch-sweep-dark)" />
+        <line x1="14" y1="0" x2="146" y2="0" stroke="#C94A38" stroke-width="1.25" stroke-opacity="0.88" />
+      </g>
+      <circle cx="198.0" cy="92.0" r="22.0" fill="none" stroke="#8F3528" stroke-width="0.75" stroke-dasharray="3 3.5" />
+      <circle class="arch-lock-ring" cx="198.0" cy="92.0" r="14.0" fill="none" stroke="#C94A38" stroke-width="1.2" />
+      <g class="arch-lock-brackets">
+        <path d="M 187.0 86.0 L 187.0 81.0 L 192.0 81.0 M 204.0 81.0 L 209.0 81.0 L 209.0 86.0 M 209.0 98.0 L 209.0 103.0 L 204.0 103.0 M 192.0 103.0 L 187.0 103.0 L 187.0 98.0" fill="none" stroke="#C94A38" stroke-width="1.2" />
+      </g>
+      <circle cx="198.0" cy="92.0" r="2.2" fill="#C94A38" />
+      <rect x="162" y="22" width="72" height="17" rx="0" fill="#151412" stroke="#2E2B26" stroke-width="0.8" />
+      <text x="198" y="33.8" text-anchor="middle" class="t-mono" font-size="9.5" fill="#B8B0A0">AV 0/63</text>
+      <rect x="153" y="130" width="90" height="18" rx="0" fill="#151412" stroke="#C94A38" stroke-width="0.9" />
+      <text x="198" y="142.3" text-anchor="middle" class="t-mono" font-size="9.5" font-weight="700" fill="#C94A38">EVASION LOCK</text>
+    </g>
+    <rect x="24.0" y="20" width="252.0" height="168" rx="0" fill="none" stroke="#2E2B26" stroke-width="0.85" />
+    <polygon points="29.0,202.6 32.4,209.4 25.6,209.4" fill="#C94A38" />
+    <text x="39.0" y="210" class="t-mono" font-size="11.5" font-weight="700" letter-spacing="0.5" fill="#ECE6D6">PDF-TRIAGE-PLUS</text>
+    <text x="276.0" y="210" text-anchor="end" class="t-mono" font-size="9.5" letter-spacing="0.6" fill="#6E695E">DOC-01</text>
+    <text x="24.0" y="227" class="t-mono" font-size="10" fill="#7A7468">structural PDF object &amp; evasion scan</text>
+  </g>
+  <g aria-label="AGENT HARNESSES architectural panel">
+    <rect x="294.0" y="20" width="252.0" height="168" rx="0" fill="#191815" stroke="#2E2B26" stroke-width="0.85" />
+    <g transform="translate(294.0, 20)" clip-path="url(#arch-clip-1-dark)">
+      <rect x="10" y="10" width="22" height="14" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="38" y="10" width="26" height="14" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="70" y="10" width="20" height="14" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="98" y="10" width="24" height="18" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="10" y="134" width="24" height="18" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="40" y="134" width="30" height="18" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="76" y="134" width="24" height="18" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="106" y="134" width="24" height="18" rx="0" fill="none" stroke="#34312B" stroke-width="0.6" opacity="0.72" />
+      <rect x="16" y="54" width="86" height="58" rx="0" fill="#151412" stroke="#E6DFCE" stroke-width="1.05" />
+      <rect x="16" y="54" width="86" height="3" rx="0" fill="#6A907A" />
+      <text x="59" y="79" text-anchor="middle" class="t-mono" font-size="11.5" font-weight="700" fill="#ECE6D6">SKILL.md</text>
+      <text x="59" y="96" text-anchor="middle" class="t-mono" font-size="9.5" fill="#7A7468">YAML + MD</text>
+      <path d="M 102 83 L 128 83 L 128 35 L 154 35" fill="none" stroke="#6A655B" stroke-width="0.9" stroke-opacity="0.65" />
+      <path class="arch-trace arch-trace-fast" d="M 102 83 L 128 83 L 128 35 L 154 35" pathLength="100" fill="none" stroke="#C94A38" stroke-width="1.8" stroke-dasharray="18 82" style="animation-delay: 0s;" />
+      <path d="M 102 83 L 154 83" fill="none" stroke="#6A655B" stroke-width="0.9" stroke-opacity="0.65" />
+      <path class="arch-trace arch-trace-mid" d="M 102 83 L 154 83" pathLength="100" fill="none" stroke="#6A907A" stroke-width="1.8" stroke-dasharray="18 82" style="animation-delay: -2.2s;" />
+      <path d="M 102 83 L 128 83 L 128 131 L 154 131" fill="none" stroke="#6A655B" stroke-width="0.9" stroke-opacity="0.65" />
+      <path class="arch-trace arch-trace-slow" d="M 102 83 L 128 83 L 128 131 L 154 131" pathLength="100" fill="none" stroke="#5A7EA6" stroke-width="1.8" stroke-dasharray="18 82" style="animation-delay: -4.5s;" />
+      <rect x="125.5" y="80.5" width="5" height="5" rx="0" fill="#191815" stroke="#ECE6D6" stroke-width="1.0" />
+      <rect x="154" y="20.0" width="82" height="30" rx="0" fill="#151412" stroke="#46423A" stroke-width="0.9" />
+      <rect x="154" y="20.0" width="3" height="30" rx="0" fill="#C94A38" />
+      <text x="166" y="38.4" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.6" fill="#ECE6D6">CLAUDE</text>
+      <circle class="arch-live-dot" cx="226" cy="35.0" r="2.1" fill="#C94A38" />
+      <rect x="154" y="68.0" width="82" height="30" rx="0" fill="#151412" stroke="#46423A" stroke-width="0.9" />
+      <rect x="154" y="68.0" width="3" height="30" rx="0" fill="#6A907A" />
+      <text x="166" y="86.4" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.6" fill="#ECE6D6">CODEX</text>
+      <circle class="arch-live-dot" cx="226" cy="83.0" r="2.1" fill="#6A907A" />
+      <rect x="154" y="116.0" width="82" height="30" rx="0" fill="#151412" stroke="#46423A" stroke-width="0.9" />
+      <rect x="154" y="116.0" width="3" height="30" rx="0" fill="#5A7EA6" />
+      <text x="166" y="134.4" class="t-mono" font-size="10.2" font-weight="700" letter-spacing="0.6" fill="#ECE6D6">COPILOT</text>
+      <circle class="arch-live-dot" cx="226" cy="131.0" r="2.1" fill="#5A7EA6" />
+    </g>
+    <rect x="294.0" y="20" width="252.0" height="168" rx="0" fill="none" stroke="#2E2B26" stroke-width="0.85" />
+    <rect x="295.6" y="202.6" width="6.8" height="6.8" rx="0" fill="#ECE6D6" />
+    <text x="309.0" y="210" class="t-mono" font-size="11.5" font-weight="700" letter-spacing="0.5" fill="#ECE6D6">AGENT HARNESSES</text>
+    <text x="546.0" y="210" text-anchor="end" class="t-mono" font-size="9.5" letter-spacing="0.6" fill="#6E695E">STD-02</text>
+    <text x="294.0" y="227" class="t-mono" font-size="10" fill="#7A7468">portable agentskills.io YAML + MD</text>
+  </g>
+  <g aria-label="GUARDRAILS architectural panel">
+    <rect x="564.0" y="20" width="252.0" height="168" rx="0" fill="#191815" stroke="#2E2B26" stroke-width="0.85" />
+    <g transform="translate(564.0, 20)" clip-path="url(#arch-clip-2-dark)">
+      <line x1="10" y1="84.0" x2="100" y2="84.0" stroke="#34312B" stroke-width="0.55" />
+      <line x1="53.0" y1="22" x2="53.0" y2="146" stroke="#34312B" stroke-width="0.55" />
+      <g class="arch-orbit-ring">
+        <circle cx="53.0" cy="84.0" r="40.0" fill="none" stroke="#6A655B" stroke-width="0.7" stroke-dasharray="4 5" />
+        <path d="M 53.0 40.0 L 53.0 47.0 M 53.0 121.0 L 53.0 128.0" stroke="#6A655B" stroke-width="0.85" />
+      </g>
+      <path class="arch-guard-sage" d="M 28.0 63.0 A 33 33 0 1 1 28.0 105.0" fill="none" stroke="#6A907A" stroke-width="2.1" />
+      <path class="arch-guard-verm" d="M 42.0 67.0 A 21 21 0 1 0 42.0 101.0" fill="none" stroke="#C94A38" stroke-width="1.8" />
+      <polygon points="53.0,77.0 60.0,84.0 53.0,91.0 46.0,84.0" fill="#151412" stroke="#ECE6D6" stroke-width="1.1" />
+      <circle cx="53.0" cy="84.0" r="2.1" fill="#6A907A" />
+      <path d="M 83 58 L 99 37 L 111 37" fill="none" stroke="#6A655B" stroke-width="0.85" stroke-dasharray="2.5 2" />
+      <rect x="111" y="22.0" width="131" height="30" rx="0" fill="#151412" stroke="#46423A" stroke-width="0.85" />
+      <rect x="111" y="22.0" width="3" height="30" rx="0" fill="#C94A38" />
+      <text x="120" y="40.4" class="t-mono" font-size="9.5" font-weight="700" letter-spacing="0.25" fill="#ECE6D6">PROMPT INJECTION</text>
+      <circle class="arch-live-dot" cx="233" cy="37.0" r="2.0" fill="#C94A38" />
+      <path d="M 86 84 L 111 84" fill="none" stroke="#6A655B" stroke-width="0.85" stroke-dasharray="2.5 2" />
+      <rect x="111" y="69.0" width="131" height="30" rx="0" fill="#151412" stroke="#46423A" stroke-width="0.85" />
+      <rect x="111" y="69.0" width="3" height="30" rx="0" fill="#5A7EA6" />
+      <text x="120" y="87.4" class="t-mono" font-size="9.5" font-weight="700" letter-spacing="0.25" fill="#ECE6D6">VERIFICATION</text>
+      <circle class="arch-live-dot" cx="233" cy="84.0" r="2.0" fill="#5A7EA6" />
+      <path d="M 83 110 L 99 131 L 111 131" fill="none" stroke="#6A655B" stroke-width="0.85" stroke-dasharray="2.5 2" />
+      <rect x="111" y="116.0" width="131" height="30" rx="0" fill="#151412" stroke="#46423A" stroke-width="0.85" />
+      <rect x="111" y="116.0" width="3" height="30" rx="0" fill="#6A907A" />
+      <text x="120" y="134.4" class="t-mono" font-size="9.5" font-weight="700" letter-spacing="0.25" fill="#ECE6D6">APPROVAL GATE</text>
+      <circle class="arch-live-dot" cx="233" cy="131.0" r="2.0" fill="#6A907A" />
+      <text x="53.0" y="152" text-anchor="middle" class="t-mono" font-size="9.5" fill="#6E695E">BOUNDARY</text>
+    </g>
+    <rect x="564.0" y="20" width="252.0" height="168" rx="0" fill="none" stroke="#2E2B26" stroke-width="0.85" />
+    <circle cx="569.0" cy="206.0" r="3.4" fill="#6A907A" />
+    <text x="579.0" y="210" class="t-mono" font-size="11.5" font-weight="700" letter-spacing="0.5" fill="#ECE6D6">GUARDRAILS</text>
+    <text x="816.0" y="210" text-anchor="end" class="t-mono" font-size="9.5" letter-spacing="0.6" fill="#6E695E">CTL-03</text>
+    <text x="564.0" y="227" class="t-mono" font-size="10" fill="#7A7468">prompt injection, verification &amp; HITL</text>
+  </g>
+  <g aria-label="Architectural Status Ruler">
+    <line x1="24" y1="242" x2="816" y2="242" stroke="#2E2B26" stroke-width="0.8" />
+    <circle class="arch-live-dot" cx="29" cy="259.5" r="2.3" fill="#6A907A" />
+    <text x="39" y="263" class="t-mono" font-size="9.8" letter-spacing="0.85" fill="#B8B0A0">STANDARD: AGENTSKILLS.IO · ACTIVE: PDF-TRIAGE-PLUS · OPEN SOURCE · MIT LICENSE</text>
+    <text x="816" y="263" text-anchor="end" class="t-mono" font-size="9.5" letter-spacing="0.8" fill="#6E695E">FIG. 02</text>
+  </g>
+</svg>
