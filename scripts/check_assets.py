@@ -27,12 +27,17 @@ ASSETS_DIR = REPO_ROOT / "assets"
 README_PATH = REPO_ROOT / "README.md"
 
 MAX_SVG_BYTES = 55_000
+MAX_SECTION_BAR_BYTES = 5_000
 MIN_INFINITE_DURATION_SECONDS = 6.0
 MIN_FONT_SIZE = 9.5
 
 EXPECTED_SPECS: dict[str, tuple[int, int]] = {
     "hero": (840, 384),
     "about-skill": (840, 340),
+    "sec-about": (840, 34),
+    "sec-skills": (840, 34),
+    "sec-quickstart": (840, 34),
+    "sec-guardrails": (840, 34),
     "footer": (840, 56),
     "nav-catalog": (174, 30),
     "nav-quickstart": (174, 30),
@@ -43,6 +48,11 @@ EXPECTED_SPECS: dict[str, tuple[int, int]] = {
     "nav-cskb": (174, 30),
     "nav-linkedin": (174, 30),
 }
+
+REQUIRED_HTML_ANCHORS: tuple[str, ...] = (
+    "available-skills",
+    "quick-start",
+)
 
 ALLOWED_XMLNS_RE = re.compile(
     r"""xmlns(?::[a-zA-Z0-9_-]+)?\s*=\s*["']http://www\.w3\.org/(?:2000/svg|1999/xlink)["']""",
@@ -74,6 +84,9 @@ ASSET_MODULE_RE = re.compile(r"^\./assets/([a-z0-9_-]+)-(dark|light)\.svg$")
 FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
 MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)")
 HTML_HREF_RE = re.compile(r"""<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+HTML_ANCHOR_ID_RE = re.compile(
+    r"""<a\b[^>]*\bid\s*=\s*["']([^"']+)["'][^>]*>\s*</a>""", re.IGNORECASE
+)
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
 
 
@@ -206,9 +219,10 @@ def _check_single_svg(mod: str, theme: str) -> list[str]:
         return [f"{rel}: expected SVG asset does not exist"]
 
     raw_bytes = svg_path.read_bytes()
-    if len(raw_bytes) >= MAX_SVG_BYTES:
+    size_limit = MAX_SECTION_BAR_BYTES if mod.startswith("sec-") else MAX_SVG_BYTES
+    if len(raw_bytes) >= size_limit:
         violations.append(
-            f"{rel}: file size {len(raw_bytes)} bytes exceeds limit ({MAX_SVG_BYTES} bytes)"
+            f"{rel}: file size {len(raw_bytes)} bytes exceeds limit ({size_limit} bytes)"
         )
 
     content = raw_bytes.decode("utf-8", errors="replace")
@@ -266,8 +280,10 @@ def _check_single_svg(mod: str, theme: str) -> list[str]:
             violations.append(f"{rel}: banned inline event handler pattern detected")
     if "javascript:" in content.lower():
         violations.append(f"{rel}: banned 'javascript:' URI detected")
-    if "紅姫" in content:
-        violations.append(f"{rel}: Urahara profile kanji '紅姫' must not appear in CyberSec-Skills")
+    if "紅姫" in content or "benihime" in content.lower():
+        violations.append(
+            f"{rel}: Urahara profile kanji '紅姫'/Benihime must not appear in CyberSec-Skills"
+        )
 
     sanitized_ns = ALLOWED_XMLNS_RE.sub("", content)
     if URL_SCHEME_RE.search(sanitized_ns):
@@ -360,6 +376,8 @@ def check_readme() -> list[str]:
 
     if EXTERNAL_GIF_RE.search(content):
         violations.append("README.md: external GIF reference detected")
+    if "紅姫" in content or "benihime" in lower:
+        violations.append("README.md: Urahara kanji '紅姫'/Benihime must not appear in CyberSec-Skills")
 
     picture_blocks = PICTURE_BLOCK_RE.findall(content)
     if not picture_blocks:
@@ -440,12 +458,28 @@ def check_readme() -> list[str]:
     anchors: set[str] = set()
     slug_counts: dict[str, int] = {}
     for h_match in HEADING_RE.finditer(prose):
+        violations.append(
+            f"README.md: plain Markdown heading '{h_match.group(0)}' should be replaced by architectural SVG bar or <details>"
+        )
         base = _github_heading_slug(h_match.group(2))
         if not base:
             continue
         count = slug_counts.get(base, 0)
         slug_counts[base] = count + 1
         anchors.add(base if count == 0 else f"{base}-{count}")
+
+    html_anchors: set[str] = set()
+    for a_match in HTML_ANCHOR_ID_RE.finditer(prose):
+        anchor_id = a_match.group(1).strip()
+        if anchor_id:
+            html_anchors.add(anchor_id)
+            anchors.add(anchor_id)
+
+    for req_anchor in REQUIRED_HTML_ANCHORS:
+        if req_anchor not in html_anchors:
+            violations.append(
+                f"README.md: missing required anchor '<a id=\"{req_anchor}\"></a>' for nav tile fragment link"
+            )
 
     for m_link in MD_LINK_RE.finditer(prose):
         label = m_link.group(1).strip()
