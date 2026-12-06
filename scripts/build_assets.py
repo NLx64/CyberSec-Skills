@@ -5,7 +5,6 @@ Implements the Hacktron.ai x NLx64 Architectural Drafting design system with
 100% bespoke plates engineered specifically for CyberSec-Skills & pdf-triage-plus:
   - hero-{dark,light}.svg       (840x384): Exploded 5-Layer Isometric X-Ray PDF Dissection
   - about-skill-{dark,light}.svg(840x340): Live 5-Stage Dissection Ribbon + Swiss Spec Sheet
-  - sec-*-{dark,light}.svg      (840x34) : Slim Architectural Section Header Bars
   - footer-{dark,light}.svg     (840x56) : Original Protocol Shield/Bracket Monogram [◈]
   - nav-*-{dark,light}.svg      (174x30) : Clickable Hardware-Key Navigation Tiles
 """
@@ -196,57 +195,6 @@ NAV_TILES: tuple[NavTileSpec, ...] = (
         accent="slate",
         arrow="↗",
         desc="Connect with Nathan Ferreira on LinkedIn.",
-    ),
-)
-
-
-@dataclass(frozen=True)
-class SectionBarSpec:
-    slug: str
-    code: str
-    title: str
-    meta: str
-    glyph: str
-    accent: str
-    desc: str
-
-
-SECTION_BARS: tuple[SectionBarSpec, ...] = (
-    SectionBarSpec(
-        slug="sec-about",
-        code="SEC-01",
-        title="ABOUT & METHODOLOGY",
-        meta="0/63 VT → 95/100 STRUCTURAL",
-        glyph="triangle",
-        accent="vermilion",
-        desc="Section 01 architectural header bar: About and structural PDF triage methodology.",
-    ),
-    SectionBarSpec(
-        slug="sec-skills",
-        code="SEC-02",
-        title="AVAILABLE SKILLS",
-        meta="AGENTSKILLS.IO CATALOG",
-        glyph="square",
-        accent="sage",
-        desc="Section 02 architectural header bar: Available defensive AI agent skills catalog.",
-    ),
-    SectionBarSpec(
-        slug="sec-quickstart",
-        code="SEC-03",
-        title="QUICK START",
-        meta="CLAUDE CODE · CODEX",
-        glyph="circle",
-        accent="slate",
-        desc="Section 03 architectural header bar: Quick start setup for Claude Code and Codex.",
-    ),
-    SectionBarSpec(
-        slug="sec-guardrails",
-        code="SEC-04",
-        title="SECURITY GUARDRAILS",
-        meta="ISOLATION · VERIFICATION · HITL",
-        glyph="triangle",
-        accent="vermilion",
-        desc="Section 04 architectural header bar: Core security guardrails for defensive AI agents.",
     ),
 )
 
@@ -1747,84 +1695,6 @@ def render_nav_tile(tile: NavTileSpec, palette: ThemePalette) -> str:
 
 
 # ---------------------------------------------------------------------------
-# SLIM ARCHITECTURAL SECTION HEADER BARS (840 x 34, rx="0")
-# ---------------------------------------------------------------------------
-
-
-def render_section_bar(
-    code: str,
-    title: str,
-    meta: str,
-    glyph: str,
-    accent: str,
-    palette: ThemePalette,
-    desc: str | None = None,
-) -> str:
-    spec = CanvasSpec(width=840, height=34)
-    accent_col = resolve_accent(palette, accent)
-
-    style_css = f"""
-      @keyframes sec-trace-glide {{
-        0% {{ stroke-dashoffset: 0; opacity: 0; }}
-        8% {{ opacity: 0.9; }}
-        84% {{ stroke-dashoffset: -793; opacity: 0.9; }}
-        94%, 100% {{ stroke-dashoffset: -793; opacity: 0; }}
-      }}
-      .sec-trace {{
-        stroke-dasharray: 44 800;
-        animation: sec-trace-glide {MOTION["cycle"]} {EASE_IN_OUT} infinite;
-      }}
-    """.strip()
-
-    reduced_motion_rules = """
-        .sec-trace {
-          opacity: 0 !important;
-        }
-    """.strip()
-
-    body = "\n".join(
-        [
-            f'  <rect x="0" y="0" width="{spec.width}" height="{spec.height}" rx="0" '
-            f'fill="{palette.bg_canvas}" />',
-            f'  <rect x="0.4" y="0.4" width="{spec.width - 0.8:.1f}" '
-            f'height="{spec.height - 0.8:.1f}" rx="0" fill="none" '
-            f'stroke="{palette.rule_subtle}" stroke-width="0.8" />',
-            '  <g aria-hidden="true">',
-            f'    <rect x="0" y="0" width="2.5" height="{spec.height}" rx="0" '
-            f'fill="{accent_col}" />',
-            f'    <path d="M 2.5 0.4 L 7.5 0.4 M 2.5 33.6 L 7.5 33.6" fill="none" '
-            f'stroke="{accent_col}" stroke-width="0.9" />',
-            f'    <path d="M 834.6 0.4 L 839.6 0.4 L 839.6 5.4 '
-            f'M 834.6 33.6 L 839.6 33.6 L 839.6 28.6" fill="none" '
-            f'stroke="{palette.rule_strong}" stroke-width="0.85" />',
-            glyph_by_kind(glyph, 21.0, 17.0, 6.0, accent_col),
-            f'    <line class="sec-trace" x1="2.5" y1="33" x2="839.5" y2="33" '
-            f'stroke="{accent_col}" stroke-width="1.2" />',
-            "  </g>",
-            f'  <text x="34" y="21.0" class="t-mono" font-size="11.5">'
-            f'<tspan font-size="10" letter-spacing="0.8" fill="{palette.ink_muted}">'
-            f"{esc(code)}</tspan>"
-            f'<tspan font-size="10.5" font-weight="600" fill="{accent_col}" dx="7">//</tspan>'
-            f'<tspan font-size="11.5" font-weight="700" letter-spacing="1.4" '
-            f'fill="{palette.ink_primary}" dx="7">{esc(title)}</tspan>'
-            "</text>",
-            f'  <text x="822" y="20.6" text-anchor="end" class="t-mono" font-size="10" '
-            f'letter-spacing="0.7" fill="{palette.ink_muted}">{esc(meta)}</text>',
-        ]
-    )
-
-    return svg_document(
-        spec=spec,
-        title=f"{code} // {title} — {meta}",
-        desc=desc or f"{code} // {title} ({meta})",
-        style_css=style_css,
-        defs_body="",
-        body=body,
-        reduced_motion_rules=reduced_motion_rules,
-    )
-
-
-# ---------------------------------------------------------------------------
 # PLATE 3: FOOTER (840 x 56, rx="0")
 # ORIGINAL PROTOCOL SHIELD / BRACKET MONOGRAM [◈] — ZERO URAHARA KANJI!
 # ---------------------------------------------------------------------------
@@ -1922,16 +1792,6 @@ def build_all() -> list[Path]:
             f"about-skill-{theme_name}.svg": render_about_skill(palette),
             f"footer-{theme_name}.svg": render_footer(palette),
         }
-        for bar in SECTION_BARS:
-            outputs[f"{bar.slug}-{theme_name}.svg"] = render_section_bar(
-                code=bar.code,
-                title=bar.title,
-                meta=bar.meta,
-                glyph=bar.glyph,
-                accent=bar.accent,
-                palette=palette,
-                desc=bar.desc,
-            )
         for tile in NAV_TILES:
             outputs[f"{tile.slug}-{theme_name}.svg"] = render_nav_tile(tile, palette)
 
